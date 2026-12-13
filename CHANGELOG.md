@@ -1,6 +1,15 @@
 # Changelog
 
-## v3.18.0-yagee (unreleased)
+## [lab-2026.12.13](https://github.com/yagee/smalltv-mod/tree/lab-2026.12.13) — 2026-12-13
+
+- Added 27 clocks, bringing the [interactive gallery](https://yagee.github.io/smalltv-mod/#themes) to 40 standard themes. Ten of them also have optional slower Eco packages.
+- Added a Performance view with a redraw heatmap and adjustable scanout simulation. Fixed a dialog closing when Performance was switched off.
+- Moved RGB565 conversion to the packer, loaded nearby clock sheets on demand and deferred notification assets until the editor opens.
+- Added a desktop profiler and reduced redundant display and package reads. The packer checks optimized clocks against the original RGB565 frames across midnight.
+
+This tag covers the lab, clock sources and desktop tools. Device firmware stays at [v3.18.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee).
+
+## [v3.18.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee) — 2026-12-13
 
 Based on [upstream v3.18.0](https://github.com/giovi321/smalltv-mod/tree/v3.18.0).
 

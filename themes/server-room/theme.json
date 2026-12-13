@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "server-room",
+    "name": "Server Room",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 30,
+      "y": 8,
+      "source": "animations/motion0",
+      "width": 200,
+      "height": 68,
+      "frames": 8,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "motion1",
+      "x": 30,
+      "y": 166,
+      "source": "animations/motion1",
+      "width": 200,
+      "height": 68,
+      "frames": 8,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 85,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#bcffdf"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 136,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#51e7ff"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "deep-ocean",
+    "name": "Deep Ocean",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 18,
+      "y": 14,
+      "source": "animations/motion0",
+      "width": 208,
+      "height": 100,
+      "frames": 12,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 157,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#c7f7ff"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 212,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#4fcfdb"
+    }
+  ]
+}

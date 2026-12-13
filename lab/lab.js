@@ -89,24 +89,47 @@ function rgb565(hex){
  const n=parseInt(hex.slice(1),16);
  return 'rgb('+[redBlue(n>>16),green(n>>8&255),redBlue(n&255)].join(',')+')';
 }
-async function sprite(data){
- const image=new Image();
- image.src='data:image/png;base64,'+data;
- await image.decode();
- const tile=document.createElement('canvas');
- tile.width=image.width;
- tile.height=image.height;
- const ctx=context(tile);
- ctx.drawImage(image,0,0);
- const frame=ctx.getImageData(0,0,tile.width,tile.height);
- const p=frame.data;
- for(let i=0;i<p.length;i+=4){
-  p[i]=redBlue(p[i]);
-  p[i+1]=green(p[i+1]);
-  p[i+2]=redBlue(p[i+2]);
+function loadClock(theme,priority='auto'){
+ if(theme.sheet||theme.ready)return;
+ if(!Object.keys(theme.sprites).length){
+  theme.ready=true;
+  return;
  }
- ctx.putImageData(frame,0,0);
- return tile;
+ const image=theme.sheet=new Image();
+ image.fetchPriority=priority;
+ image.decoding='async';
+ image.src='sprites/'+theme.id+'.png';
+ image.decode().then(()=>{
+  theme.ready=true;
+  theme.screen.removeAttribute('title');
+ }).catch(()=>{
+  theme.sheet=null;
+  theme.screen.title='Preview unavailable. Select to retry.';
+ });
+}
+// Clock manifests currently use linear mappings from these three RTC fields.
+function clockValue(binding,date){
+ const [a,b]=binding.input,[lo,hi]=binding.output;
+ const source={'time.hour':date.getHours(),'time.minute':date.getMinutes(),'time.second':date.getSeconds()};
+ const t=Math.max(0,Math.min(1,(source[binding.source]-a)/(b-a)));
+ return Math.round(lo+t*(hi-lo));
+}
+function clockFrame(layer,date,ms){
+ const binding=layer.bind?.frame;
+ let start=0,frames=layer.frames;
+ if(binding){
+  const group=clockValue(binding,date);
+  if(!binding.group)return group;
+  frames=binding.group;
+  start=frames*group;
+  if(layer.lastGroup!==group){
+   layer.lastGroup=group;
+   layer.since=ms;
+  }
+  ms-=layer.since;
+ }
+ const frame=floor(Math.max(0,ms)*layer.fps/1000);
+ return start+(layer.loop?frame%frames:Math.min(frame,frames-1));
 }
 function drawClock(theme,date,ms){
  const ctx=context(theme.screen);
@@ -122,8 +145,7 @@ function drawClock(theme,date,ms){
   const value=key=>{
    const binding=layer.bind?.[key];
    if(!binding)return layer[key];
-   const [a,b]=binding.input,[lo,hi]=binding.output;
-   return Math.round(lo+(date.getSeconds()-a)*(hi-lo)/(b-a));
+   return clockValue(binding,date);
   };
   let x=value('x');
   const y=layer.y;
@@ -144,23 +166,29 @@ function drawClock(theme,date,ms){
     x+=scale*6;
    }
   }else{
-   const index=layer.type==='animation'?floor(ms*layer.fps/1000)%layer.frames:0;
-   ctx.drawImage(theme.sprites[layer.source][index],x,y);
+   const index=layer.type==='animation'?clockFrame(layer,date,ms):0;
+   const tile=theme.sprites[layer.source];
+   const sx=index%tile.columns*tile.w,sy=tile.y+floor(index/tile.columns)*tile.h;
+   ctx.drawImage(theme.sheet,sx,sy,tile.w,tile.h,x,y,tile.w,tile.h);
   }
  }
 }
 let featured=catalog.find(t=>t.id==='orbital-dawn')||catalog[0], enlarged;
 let demoStart=0;
 function renderClocks(ms){
- const date=$('live').checked?new Date():new Date(new Date(2026,8,23,23,58,30).getTime()+ms-demoStart);
+ const date=$('live').checked?new Date():new Date(new Date(2026,8,23,23,58,56).getTime()+ms-demoStart);
  for(const theme of catalog){
   if(!theme.ready)continue;
   const targets=[];
-  if(!theme.card.hidden)targets.push(theme.screen);
-  if(featured===theme)targets.push($('featured'));
-  if(enlarged===theme)targets.push($('large'));
+  if(!theme.card.hidden&&theme.inView)targets.push(theme.screen);
+  if(featured===theme&&heroVisible)targets.push($('featured'));
+  if(enlarged===theme){
+   preview.ready=theme.ready;
+   preview.sheet=theme.sheet;
+   showPreview(date,ms);
+  }
   if(!targets.length)continue;
-  const key=floor(date.getTime()/1000)+'/'+theme.motion.map(l=>floor(ms*l.fps/1000)).join('/');
+  const key=floor(date.getTime()/1000)+'/'+theme.motion.map(l=>clockFrame(l,date,ms)).join('/');
   if(theme.key!==key){
    drawClock(theme,date,ms);
    theme.key=key;
@@ -173,29 +201,176 @@ function renderClocks(ms){
   }
  }
 }
+const number=n=>n.toLocaleString('en-US');
+const redrawRate=s=>number(s.pixels)+' px/s';
+const mode=()=>$('inspect').checked?$('simulation').value:'live';
+function makeMap(stats){
+ const map=document.createElement('canvas');
+ map.width=map.height=240;
+ const counts=new Uint16Array(240*240);
+ for(const [x,y,w,h,n] of stats.regions){
+  for(let j=Math.max(0,y);j<Math.min(240,y+h);j++){
+   for(let i=Math.max(0,x);i<Math.min(240,x+w);i++)counts[j*240+i]+=n;
+  }
+ }
+ const ctx=context(map),pixels=ctx.createImageData(240,240);
+ for(let i=0;i<counts.length;i++){
+  const hits=counts[i];
+  pixels.data.set(hits>=240?[255,77,94,157]:hits>=60?[255,193,57,137]:[39,222,128,64],4*i);
+ }
+ ctx.putImageData(pixels,0,0);
+ return map;
+}
+
+// One independent preview clock keeps the gallery running at the original rate.
+let preview,scan;
+function selectRate(eco){
+ const t=enlarged;
+ const layers=t.layers.map(l=>({...l}));
+ const motion=layers.filter(l=>l.type==='animation');
+ if(eco)for(const l of motion)l.fps=t.eco.fps;
+ const surface=document.createElement('canvas');
+ surface.width=surface.height=240;
+ preview={...t,layers,motion,screen:surface,key:null,profile:eco?t.eco.profile:t.profile};
+ const s=preview.profile;
+ $('variants').hidden=!t.eco;
+ if(t.eco){
+  $('normalRate').textContent='Standard · '+t.motion[0].fps+' FPS';
+  $('ecoRate').textContent='Eco · '+t.eco.fps+' FPS';
+  $('normalRate').setAttribute('aria-pressed',!eco);
+  $('ecoRate').setAttribute('aria-pressed',eco);
+ }
+ $('save').href=eco?t.eco.url:t.url;
+ $('save').textContent=eco?'Download Eco .stheme':'Download .stheme';
+ $('rateNote').textContent=eco?'Slower motion · Separate installation':'';
+ $('info').textContent='Spec '+t.spec+' · v'+t.version+' · '+Math.ceil(s.size/1024)+' KiB';
+ $('numbers').replaceChildren();
+ for(const [name,value] of [
+  ['Display writes',redrawRate(s)],['Pixels changing',s.changed+'%'],
+  ['Row writes / s',number(s.rows)],['Package data',number(s.kib)+' KiB/s'],
+  ['Read calls / s',number(s.reads)],['Peak update',number(s.peak)+' px'],
+  ['Peak outside midnight',number(s.regular)+' px']
+ ]){
+  const key=document.createElement('dt'),val=document.createElement('dd');
+  key.textContent=name;val.textContent=value;
+  $('numbers').append(key,val);
+ }
+ const savings=t.before.kib?Math.round(100*(1-s.kib/t.before.kib)):0;
+ $('savings').textContent=savings>0?savings+'% less package data than the source theme':'';
+ $('warnings').textContent=s.hints.join(' · ');
+ changeMode();
+}
+function changeMode(){
+ $('metrics').hidden=!$('inspect').checked;
+ $('legend').hidden=mode()!=='map';
+ $('speedBox').hidden=mode()!=='scan';
+ scan=null;
+ preview.key=null;
+ if(mode()==='map'&&!preview.map)preview.map=makeMap(preview.profile);
+}
+function showPreview(date,ms){
+ if(!preview.ready)return;
+ const ctx=context($('large'));
+ // During a transfer hold the frame still. On completion pick the newest due frame.
+ if(scan){
+  const lines=Math.min(scan.height,floor((ms-scan.start)*Number($('budget').value)/scan.width));
+  if(lines>scan.done){
+   const y=scan.y+scan.done,h=lines-scan.done;
+   ctx.drawImage(preview.screen,0,y,240,h,0,y,240,h);
+   scan.done=lines;
+  }
+  if(lines<scan.height)return;
+  scan=null;
+ }
+ const frames=preview.motion.map(l=>clockFrame(l,date,ms));
+ const second=floor(date.getTime()/1000);
+ const key=second+'/'+frames.join('/');
+ if(preview.key===key)return;
+ const previous=preview.key;
+ const moved=preview.motion.filter((l,i)=>frames[i]!==preview.frames?.[i]);
+ drawClock(preview,date,ms);
+ preview.key=key;
+ preview.frames=frames;
+ if(mode()==='scan'&&previous){
+  // Use the area of moving windows as the transfer cost. For time-bound
+  // graphics and changes of minute, approximate the load with replay peaks.
+  const minute=floor(second/60);
+  const nextMinute=minute!==preview.minute;
+  const bound=preview.layers.some(l=>l.bind?.x||l.bind?.width);
+  const y=nextMinute||bound?0:Math.min(...moved.map(l=>l.y));
+  const bottom=nextMinute||bound?240:Math.max(...moved.map(l=>l.y+l.height));
+  const pixels=nextMinute?preview.profile.peak:bound?preview.profile.regular:
+   moved.reduce((sum,l)=>sum+l.width*l.height,0);
+  if(pixels&&bottom>y)scan={start:ms,done:0,y,height:bottom-y,width:pixels/(bottom-y)};
+ }
+ preview.minute=floor(second/60);
+ if(!scan){
+  ctx.drawImage(preview.screen,0,0);
+  if(mode()==='map')ctx.drawImage(preview.map,0,0);
+ }
+}
 function enlarge(theme){
  enlarged=theme;
+ loadClock(theme,'high');
+ context($('large')).clearRect(0,0,240,240);
  $('modalTitle').textContent=theme.name;
- $('info').textContent=theme.info;
- $('save').href=theme.url;
+ $('inspect').checked=$('performanceMode').checked;
+ $('simulation').value='live';
+ selectRate(false);
  renderClocks(performance.now());
  $('viewer').showModal();
 }
+$('normalRate').onclick=()=>selectRate(false);
+$('ecoRate').onclick=()=>selectRate(true);
+$('simulation').onchange=changeMode;
+$('inspect').onchange=changeMode;
+$('budget').oninput=()=>{
+ $('budgetLabel').textContent=number(Number($('budget').value)*1000)+' px/s';
+ if(preview)changeMode();
+};
+$('budget').oninput();
+$('performanceMode').onchange=()=>{
+ const enabled=$('performanceMode').checked;
+ $('profileIntro').hidden=!enabled;
+ for(const t of catalog)t.badge.hidden=!enabled;
+};
 $('close').onclick=()=>$('viewer').close();
-$('viewer').onclose=()=>{enlarged=null};
+$('viewer').onclose=()=>{enlarged=preview=scan=null};
 $('viewer').onclick=e=>{
- const box=$('viewer').getBoundingClientRect();
+ // A checkbox can resize the dialog before its click bubbles up.
+ // Only backdrop clicks target the dialog itself outside its bounds.
+ if(e.target!==e.currentTarget)return;
+ const box=e.currentTarget.getBoundingClientRect();
  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)$('viewer').close();
 };
 function cycle(step){
  featured=catalog[(catalog.indexOf(featured)+step+catalog.length)%catalog.length];
  $('featuredName').textContent=featured.name;
+ if(step){
+  loadClock(featured,'high');
+  const target=$('featured');
+  target.source=null;
+  context(target).clearRect(0,0,240,240);
+ }
  renderClocks(performance.now());
 }
 $('device').onclick=()=>enlarge(featured);
 $('next').onclick=()=>cycle(1);
 $('prev').onclick=()=>cycle(-1);
 $('live').onchange=()=>{demoStart=performance.now();renderClocks(demoStart)};
+let heroVisible=true;
+const visibleClocks=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(target===$('device')){
+   heroVisible=isIntersecting;
+   if(isIntersecting)loadClock(featured,'high');
+  }else{
+   target.clock.inView=isIntersecting;
+   if(isIntersecting)loadClock(target.clock);
+  }
+ }
+},{rootMargin:'150px 0px'});
+visibleClocks.observe($('device'));
 for(const theme of catalog){
  const card=theme.card=document.createElement('article');
  theme.info='Spec '+theme.spec+' · v'+theme.version+' · '+Math.ceil(theme.size/1024)+' KiB';
@@ -211,16 +386,24 @@ for(const theme of catalog){
  button.setAttribute('aria-label','Enlarge '+theme.name);
  button.onclick=()=>enlarge(theme);
  theme.screen=card.querySelector('canvas');
+ const badge=theme.badge=document.createElement('div');
+ badge.className='perfBadge';
+ badge.hidden=true;
+ const status=document.createElement('b');
+ status.textContent=theme.profile.hints.length?'Review':'Measured';
+ if(theme.profile.hints.length)status.className='review';
+ badge.append(status,redrawRate(theme.profile),document.createElement('br'),
+              theme.profile.kib+' KiB/s'+(theme.eco?' · Eco available':''));
+ card.append(badge);
  $('clocks').append(card);
- Promise.all(Object.entries(theme.sprites).map(async ([name,frames])=>{
-  theme.sprites[name]=await Promise.all(frames.map(sprite));
- })).then(()=>{theme.ready=true});
+ card.clock=theme;
+ visibleClocks.observe(card);
 }
 function filterClocks(mode){
  for(const button of $('filters').children)button.setAttribute('aria-pressed',button.dataset.filter===mode);
  for(const t of catalog){
   t.card.hidden=!(mode==='all'||mode==='animated'&&t.animated||mode==='studio'&&t.spec===1||
-    mode==='minute'&&t.layers.some(l=>l.bind));
+    mode==='minute'&&t.layers.some(l=>l.bind?.width||l.bind?.x));
  }
  $('count').textContent=catalog.filter(t=>!t.card.hidden).length;
 }
@@ -232,6 +415,7 @@ const quote=value=>"'"+value.replaceAll("'","'\\''")+"'";
 const presets={done:'TASK DONE',info:'INFO',warning:'WARNING',alert:'ALERT',waiting:'NEEDS YOU'};
 let payload,paused=false,elapsed=0,previous=performance.now();
 function updateRequest(){
+ if(!effectsReady)return;
  const host=$('host').value.trim(),ttl=$('ttl').valueAsNumber;
  const name=$('anim').value;
  payload={type:$('preset').value,anim:name,color:$('ink').value,title:$('titleText').value,label:$('labelText').value,ttl};
@@ -252,18 +436,38 @@ function updateRequest(){
  $('curl').textContent=error?'':"curl"+auth+" -H 'Content-Type: application/json' --data "+quote(JSON.stringify(payload))+" "+quote('http://'+host+'/api/notify');
  for(const b of $('request').querySelectorAll('[data-copy]'))b.disabled=!!error;
 }
-for(const [name,item] of Object.entries(notifications)){
- $('anim').add(new Option(name,name));
- const button=item.button=document.createElement('button');
- button.className='effect';
- button.innerHTML=canvas+'<strong>'+name+'</strong>';
- button.onclick=()=>{
-  $('anim').value=name;
-  updateRequest();
-  $('builder').scrollIntoView();
+let effectsReady=false,loadingEffects=false;
+function loadEffects(){
+ if(effectsReady)return updateRequest();
+ if(loadingEffects)return;
+ loadingEffects=true;
+ $('status').textContent='Loading animations…';
+ const script=document.createElement('script');
+ script.src='notifications.js';
+ script.onerror=()=>{
+  loadingEffects=false;
+  $('status').textContent='Could not load animations. Reopen this section to retry.';
  };
- item.screen=button.querySelector('canvas');
- $('effects').append(button);
+ script.onload=()=>{
+  for(const [name,item] of Object.entries(notifications)){
+   $('anim').add(new Option(name,name));
+   const button=item.button=document.createElement('button');
+   button.className='effect';
+   button.innerHTML=canvas+'<strong>'+name+'</strong>';
+   button.onclick=()=>{
+    $('anim').value=name;
+    updateRequest();
+    $('builder').scrollIntoView();
+   };
+   item.screen=button.querySelector('canvas');
+   $('effects').append(button);
+  }
+  effectsReady=true;
+  $('status').textContent='';
+  updateRequest();
+  Object.values(notifications).forEach(loadFrames);
+ };
+ document.head.append(script);
 }
 function renderEffects(){
  for(const [name,item] of Object.entries(notifications)){
@@ -305,7 +509,6 @@ if(document.body.hasAttribute('data-offline')||location.protocol==='file:'){
  const path=document.body.hasAttribute('data-offline')?'firmware.bin':'../dist/firmware.bin';
  for(const link of document.querySelectorAll('.binary'))link.href=path;
 }
-let loaded=false;
 function route(){
  const page=location.hash.slice(1);
  const api=page==='api';
@@ -314,6 +517,7 @@ function route(){
  $('home').hidden=editor||page==='firmware';
  $('firmware').hidden=page!=='firmware';
  $('builder').hidden=!editor;
+ if(!$('home').hidden&&page!=='themes')loadClock(featured,'high');
  for(const link of document.querySelectorAll('nav a')){
   const current=api?'api':editor?'animations':page==='firmware'?'firmware':'themes';
   if(link.hash==='#'+current)link.setAttribute('aria-current','page');
@@ -325,11 +529,7 @@ function route(){
   $('builderTag').textContent=api?'Developer tools':'Notifications';
   $('builderHeading').textContent=api?'API builder':'Animation studio';
   $('builderNote').textContent=api?'Build a request for your SmallTV. This page never contacts your device.':'Choose an effect and customize the two lines below it. Previews loop until you pause them.';
-  if(!loaded){
-   loaded=true;
-   Object.values(notifications).forEach(loadFrames);
-  }
-  updateRequest();
+  loadEffects();
  }
  if(page==='themes')$('themes').scrollIntoView();
  else window.scrollTo(0,0);
@@ -338,7 +538,7 @@ window.addEventListener('hashchange',route);
 route();
 function tick(ms){
  if(!$('home').hidden)renderClocks(ms);
- if(!$('builder').hidden){
+ if(effectsReady&&!$('builder').hidden){
   if(!paused)elapsed+=ms-previous;
   renderEffects();
  }

@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "retro-bios",
+    "name": "Retro BIOS",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 160,
+      "y": 202,
+      "source": "animations/motion0",
+      "width": 10,
+      "height": 2,
+      "frames": 2,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 67,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 135,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#ffbd51"
+    }
+  ]
+}

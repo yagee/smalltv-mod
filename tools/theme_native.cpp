@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <memory>
+#include <vector>
 #include <stdexcept>
 #include <string>
 
@@ -19,9 +21,22 @@ class Disk : public smalltv::Source {
     if(size<0||size>smalltv::MaxPackage)throw std::runtime_error("Package exceeds 3 MiB");
     length_=static_cast<uint32_t>(size);
   }
+  // Profile logical requests without timing the desktop filesystem.
+  std::vector<uint8_t> cache;
+  unsigned reads=0,bytes=0;
+  void preload() {
+    cache.resize(length_);
+    file_.seekg(0);
+    if(!file_.read(reinterpret_cast<char*>(cache.data()),length_))throw std::runtime_error("Cannot cache package");
+  }
   uint32_t size() const override {return length_;}
   bool read(uint32_t offset,void* dest,size_t count) override {
     if(offset>length_||count>length_-offset)return false;
+    if(!cache.empty()) {
+      ++reads; bytes+=count;
+      std::copy_n(cache.data()+offset,count,static_cast<uint8_t*>(dest));
+      return true;
+    }
     file_.clear();file_.seekg(offset);file_.read(static_cast<char*>(dest),count);return bool(file_);
   }
  private:
@@ -29,8 +44,17 @@ class Disk : public smalltv::Source {
 };
 class Screen : public smalltv::Display {
  public:
+  unsigned rows=0,written=0,changed=0;
+  bool measuring=false;
+  bool matches(const Screen& other) const {
+    return std::equal(pixels_,pixels_+240*240,other.pixels_);
+  }
   uint8_t glyphColumn(uint8_t c,uint8_t col) const override {return font[unsigned(c)*5+col];}
   void row(int x,int y,const uint16_t* pixels,int count) override {
+    if(measuring) {
+      ++rows; written+=count;
+      for(int i=0;i<count;++i)changed+=pixels[i]!=pixels_[y*240+x+i];
+    }
     std::copy(pixels,pixels+count,pixels_+y*240+x);
   }
   void write(std::ostream& out) const {
@@ -46,6 +70,50 @@ class Screen : public smalltv::Display {
  private:
   uint16_t pixels_[240*240]{}; // Desktop only; firmware remains scanline based.
 };
+// Only desktop profiling uses a second independent engine for pixel comparison.
+struct Replay {
+  Disk file;
+  smalltv::Package package;
+  smalltv::Engine engine;
+  Screen screen;
+  explicit Replay(const char* path):file(path),package(file) {
+    file.preload();
+    smalltv::Theme theme;
+    std::string error;
+    if(!package.load(theme,error))throw std::runtime_error(error);
+    engine.setTheme(std::move(theme),0);
+    screen.measuring=true;
+  }
+  std::vector<smalltv::Rect> step(unsigned ms,const tm* time) {
+    file.reads=file.bytes=screen.rows=screen.written=screen.changed=0;
+    auto dirty=engine.update(ms,time);
+    if(!smalltv::render(engine,dirty,package,screen))throw std::runtime_error("Profile render failed");
+    return dirty;
+  }
+};
+
+void profile(const char* path,const char* reference) {
+  Replay current(path);
+  std::unique_ptr<Replay> original;
+  if(reference)original.reset(new Replay(reference));
+  // One minute across midnight. 120 Hz covers every animation rate in the library.
+  for(unsigned i=0;i<=7200;++i) {
+    const unsigned ms=(i*1000+119)/120;
+    time_t now=1790207970+ms/1000;
+    const tm* time=std::gmtime(&now);
+    auto dirty=current.step(ms,time);
+    if(original) {
+      auto old=original->step(ms,time);
+      if((!dirty.empty()||!old.empty())&&!current.screen.matches(original->screen))
+        throw std::runtime_error("Different RGB565 pixels at "+std::to_string(ms)+" ms");
+    }
+    if(!i||dirty.empty())continue; // exclude initial paint
+    std::cout<<ms<<' '<<current.screen.rows<<' '<<current.screen.written<<' '
+             <<current.screen.changed<<' '<<current.file.reads<<' '<<current.file.bytes;
+    for(const auto& r:dirty)std::cout<<' '<<r.x<<' '<<r.y<<' '<<r.w<<' '<<r.h;
+    std::cout<<'\n';
+  }
+}
 void metadata(const smalltv::Theme& theme) {
   JsonDocument doc;doc["id"]=theme.id;doc["name"]=theme.name;doc["author"]=theme.author;doc["version"]=theme.version;
   serializeJson(doc,std::cout);std::cout<<'\n';
@@ -90,6 +158,10 @@ std::vector<smalltv::ThemeValue> injectedValues(const smalltv::Theme& theme,char
 }
 int main(int argc,char** argv) {
   try {
+    if((argc==3||argc==4)&&std::string(argv[1])=="profile") {
+      profile(argv[2],argc==4?argv[3]:nullptr);
+      return 0;
+    }
     if(argc<3)throw std::runtime_error("Expected validate-manifest, validate, or preview and a file");
     std::string command=argv[1];Disk file(argv[2]);smalltv::Theme theme;std::string error;
     if(command=="validate-manifest"&&argc==3) {

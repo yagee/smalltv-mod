@@ -1,0 +1,76 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "oscilloscope",
+    "name": "Oscilloscope",
+    "version": "1.0.1",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "id": "top",
+      "type": "image",
+      "source": "images/top.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "bottom",
+      "type": "image",
+      "source": "images/bottom.png",
+      "x": 0,
+      "y": 68
+    },
+    {
+      "id": "left",
+      "type": "image",
+      "source": "images/left.png",
+      "x": 0,
+      "y": 40
+    },
+    {
+      "id": "right",
+      "type": "image",
+      "source": "images/right.png",
+      "x": 224,
+      "y": 40
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 16,
+      "y": 40,
+      "source": "animations/motion0",
+      "width": 208,
+      "height": 28,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 102,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#86ffc0"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 165,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#50efa0"
+    }
+  ]
+}

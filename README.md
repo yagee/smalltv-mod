@@ -10,7 +10,9 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-Download `smalltv-lab.zip` from a release, extract it and open `index.html`. The English-only lab works offline. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
+[Browse 40 clocks](https://yagee.github.io/smalltv-mod/#themes) and download individual themes from the live lab. Ten clocks also offer [Eco variants](docs/eco/) with slower animation. The [v3.18.0-yagee release](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee) includes the original 13 clocks.
+
+For an offline snapshot, extract `smalltv-lab.zip` from a release and open `index.html`. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 
 - **Firmware** — `firmware.bin` targets the standard ESP8266 SmallTV. Check the board before installing. Other SmallTV variants need different images.
 - **Clock faces** — choose an individual [.stheme package](docs/themes/) or extract `themes.zip`. In the device UI, select **Display → Theme clocks → Install .stheme → Use theme**. Choose your timezone under **Clock & night mode**. Install only the themes you want within the available filesystem space.
@@ -37,9 +39,37 @@ The last command is sufficient on subsequent builds. It runs `pio run -e smalltv
 
 Edit [lab/](lab/) for the UI and [themes/](themes/) for clocks. Regenerate `src/features/notify/NotifyAscii.h` with `python3 tools/generate_notify_ascii.py` after changing the offline ASCII projections. Run `python3 tools/gzip_webui.py` after editing the device web interface.
 
+## Profile clock themes
+
+Open **Themes → Performance** in the [lab](docs/index.html) and select a clock. The redraw heatmap shows how often the renderer writes each pixel. Green means fewer than one update per second, yellow means one to fewer than four, and red means four or more. The scanout simulator paints rows at an adjustable pixel budget and skips frames when busy. Its throughput is illustrative. Actual panel refresh, flash latency and Wi-Fi scheduling require a device test.
+
+**Standard** preserves the original motion. For sustained animation above 80,000 pixels/s, the lab can also offer an **Eco** package with a lower frame rate and a separate theme ID. Eco preserves all frames and plays the animation more slowly. It reduces average traffic, but a single update can still be large. The individual packages are available from the viewer and the offline lab. The main themes archive contains the standard versions.
+
+From the activated release environment, use these commands.
+
+```bash
+# Profile existing .stheme files. A C++ compiler and the local PlatformIO libraries are required.
+python tools/theme_profile.py
+
+# Check a specific package against a directory containing its previous version.
+python tools/theme_profile.py docs/themes/server-room.stheme --compare /path/to/originals --out /tmp/clock-check
+
+# Rebuild the local lab using an existing Yagee Edition firmware build.
+python tools/package_release.py --lab-only
+
+# Run the profiling regression tests.
+python tests/theme/test_profile.py
+```
+
+The lab loads one generated PNG sprite sheet per visible or nearby clock. Keep `docs/sprites/` together with the generated catalog and lab scripts. Notification data loads on the first visit to Animations or API.
+
+The analyzer writes `dist/clock-profile.csv` and `dist/clock-profile.json`. It replays 60 seconds across midnight in the desktop firmware engine at 120 ticks/s. It excludes the first paint and counts display pixels, changed RGB565 values, row writes, logical package reads and peak update size. Review flags highlight sustained writes over 80,000 pixels/s, reads over 300 KiB/s, updates covering at least half the panel outside midnight, sparse changes and possible layer overlap. These are review heuristics. The most useful comparison is between versions of the same theme.
+
+The packer cuts opaque animation windows out of the backdrop and separates moving regions when beneficial. Editable sources remain in `themes/`. A mismatch at any rendered frame in the replay stops packaging. A candidate is only used when it reduces package traffic without increasing the other measured work or package size. The lab-only command refreshes `docs/`, `dist/preview-lab.zip`, `dist/preview-themes.zip` and `dist/preview-eco.zip` while preserving the four release files.
+
 ## Publish manually
 
-1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js` and `docs/themes/` together. The original Astro documentation remains in `docs/src/`.
+1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/` and `docs/eco/` together. The original Astro documentation remains in `docs/src/`.
 2. Configure **Settings → Pages → Deploy from a branch → main → /docs**. The two inherited workflows are manual only. The local release process needs no custom GitHub Actions workflow.
 3. Create a public stable release in **yagee/smalltv-mod** with the tag printed by the script. Mark it as latest. Attach all four files from `dist/` under their exact names.
 

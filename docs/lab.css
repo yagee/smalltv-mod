@@ -128,3 +128,38 @@ footer{padding:24px 0;border-top:1px solid var(--line);color:var(--muted);flex-w
  .caption{margin:14px auto 0;max-width:240px}
  .toggle{font-size:12px;gap:6px}
 }
+
+/* Desktop replay diagnostics */
+#profileIntro{font-size:14px;margin:0 0 20px}
+.perfBadge{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font:12px/1.6 var(--mono);color:var(--muted)}
+.perfBadge b,#savings{color:var(--green)}
+.perfBadge b.review,#warnings{color:#ffca70}
+.perfBadge b{float:right}
+dialog:has(#inspect:checked){width:min(870px,96vw)}
+.inspection{display:flex;align-items:center;gap:24px}
+.display{flex:1;min-width:0;text-align:center}
+#metrics{width:300px;padding:8px 0}
+#metrics h4{margin:0 0 4px}
+#metrics small{font-size:12px}
+#numbers{grid-template-columns:1fr auto;font-size:13px;gap:5px;margin:12px 0}
+#numbers dt{font:inherit;color:var(--muted)}
+#numbers dd{font:13px/1.5 var(--mono);text-align:right}
+#metrics p{font-size:13px;margin:8px 0}
+#variants{margin-bottom:14px;gap:6px}
+#variants button{font:12px var(--mono);padding:9px}
+#variants [aria-pressed=true]{color:var(--green);border-color:#00ae35;background:#102618}
+#speedBox,#legend{margin-top:10px}
+#speedBox label{display:flex;flex-wrap:wrap;justify-content:space-between}
+#budget{padding:0;height:20px}
+#legend span{font-size:12px;margin-right:10px}
+#legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:#27de80;margin-right:4px}
+#legend span:nth-of-type(2):before{background:#ffc139}
+#legend span:nth-of-type(3):before{background:#ff4d5e}
+.options{padding:10px 0 16px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+#rateNote{font-size:12px}
+@media(max-width:720px){
+ .inspection{display:block}
+ #metrics{width:100%}
+ dialog:has(#inspect:checked) #large{width:min(100%,36dvh)}
+ dialog{padding:16px}
+}

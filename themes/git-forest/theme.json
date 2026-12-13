@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "git-forest",
+    "name": "Git Forest",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 6,
+      "y": 28,
+      "source": "animations/motion0",
+      "width": 226,
+      "height": 58,
+      "frames": 12,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 94,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#f8f3ff"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 153,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#bcadfe"
+    }
+  ]
+}

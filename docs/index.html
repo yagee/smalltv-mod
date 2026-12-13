@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0c0e0d">
 <title>SmallTV Mod · Yagee Edition</title>
 <link rel="icon" type="image/svg+xml" href="src/assets/logo.svg">
+<link rel="preload" as="image" href="sprites/orbital-dawn.png" fetchpriority="high">
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
@@ -39,14 +40,16 @@
 </div>
 <div id="themes" class="section">
 <div class="row"><h2>Clock themes <span id="count"></span></h2>
-<label class="toggle"><input id="live" type="checkbox" checked>Local time</label></div>
+<div class="actions"><label class="toggle"><input id="performanceMode" type="checkbox">Performance</label>
+<label class="toggle"><input id="live" type="checkbox" checked>Local time</label></div></div>
 <div id="filters" class="actions" role="group" aria-label="Theme filters">
 <button data-filter="all" aria-pressed="true">All</button><button data-filter="animated">Animated</button><button data-filter="minute">Minute progress</button><button data-filter="studio">Studio compatible</button>
 </div>
+<p id="profileIntro" hidden>Open a clock to see its redraw map and simulate a slower display. Rates come from a 60-second desktop replay across midnight. Review flags are estimates.</p>
 <div class="grid" id="clocks"></div>
 <details><summary>How to install a clock theme</summary>
 <p>Download a .stheme file. In your device’s web interface open <b>Display → Theme clocks → Install .stheme</b>, select the package and click <b>Use theme</b>. Set your time zone under <b>Clock &amp; night mode</b>.</p>
-<p>Spec 1 themes open in SmallTV Studio V1. Spec 2 themes use live time bindings and require smalltv-mod 3.4.0 or later.</p></details>
+<p>Spec 1 themes open in SmallTV Studio V1. Minute progress themes require smalltv-mod 3.4.0 or later. Nixie Tube, Flip Clock, Dot Matrix and Seven Segment use Spec 2 frame bindings and require 3.9.0 or later. Turn off Local time to preview a minute change after four seconds.</p></details>
 </div>
 </section>
 <section id="builder" class="section" hidden>
@@ -101,8 +104,32 @@
 <footer class="wrap"><span>SmallTV Mod · Yagee Edition</span><a href="https://github.com/giovi321/smalltv-mod">Upstream project ↗</a></footer>
 <dialog id="viewer" aria-labelledby="modalTitle">
 <div class="row"><h3 id="modalTitle"></h3><button id="close" aria-label="Close preview">✕</button></div>
+<div class="inspection">
+<div class="display">
 <canvas id="large" width="240" height="240"></canvas>
+<div class="actions" id="variants" role="group" aria-label="Animation speed" hidden>
+<button id="normalRate" aria-pressed="true">Standard</button>
+<button id="ecoRate" aria-pressed="false">Eco</button>
+</div>
+</div>
+<section id="metrics" hidden>
+<h4>Performance</h4>
+<small>60 s replay · 23:59:30 – 00:00:30</small>
+<dl id="numbers"></dl>
+<small id="savings"></small>
+<p id="warnings"></p>
+<label>Preview mode<select id="simulation">
+<option value="live">Live</option>
+<option value="map">Redraw heatmap</option>
+<option value="scan">Simulate ESP8266 scanout</option>
+</select></label>
+<div id="speedBox" hidden><label>Pixel budget <output id="budgetLabel"></output><input type="range" min="40" max="480" step="20" value="120" id="budget"></label>
+<small>Illustrative row updates and frame skipping at the selected throughput. Actual display timing depends on hardware.</small></div>
+<div id="legend" hidden><small>Redraws per pixel per second</small><span>Below 1</span><span>1 to 3</span><span>4 or more</span></div>
+</section>
+</div>
+<div class="row options"><label class="toggle"><input id="inspect" type="checkbox">Performance</label><small id="rateNote"></small></div>
 <div class="row"><small id="info"></small><a id="save" class="btn primary" download>Download .stheme</a></div>
 </dialog>
-<script src="catalog.js"></script><script src="notifications.js"></script><script src="lab.js"></script>
+<script src="catalog.js"></script><script src="lab.js"></script>
 </body></html>

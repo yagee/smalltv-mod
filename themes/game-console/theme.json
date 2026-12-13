@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "game-console",
+    "name": "Game Console",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 42,
+      "y": 110,
+      "source": "animations/motion0",
+      "width": 144,
+      "height": 34,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 35,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#193221"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 86,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#284329"
+    }
+  ]
+}

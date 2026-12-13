@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "midnight-diner",
+    "name": "Midnight Diner",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 90,
+      "y": 24,
+      "source": "animations/motion0",
+      "width": 58,
+      "height": 14,
+      "frames": 20,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "motion1",
+      "x": 0,
+      "y": 100,
+      "source": "animations/motion1",
+      "width": 240,
+      "height": 22,
+      "frames": 20,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 142,
+      "size": 56,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#ffdfbb"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 207,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#63efef"
+    }
+  ]
+}

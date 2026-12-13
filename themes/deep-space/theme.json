@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "deep-space",
+    "name": "Deep Space",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 20,
+      "y": 6,
+      "source": "animations/motion0",
+      "width": 202,
+      "height": 20,
+      "frames": 24,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "motion1",
+      "x": 72,
+      "y": 126,
+      "source": "animations/motion1",
+      "width": 154,
+      "height": 42,
+      "frames": 24,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 45,
+      "size": 56,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#f1faff"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 103,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#95d8ff"
+    }
+  ]
+}

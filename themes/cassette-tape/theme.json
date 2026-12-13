@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "cassette-tape",
+    "name": "Cassette Tape",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 48,
+      "y": 104,
+      "source": "animations/motion0",
+      "width": 146,
+      "height": 42,
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 32,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#352239"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 194,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#ffe1aa"
+    }
+  ]
+}

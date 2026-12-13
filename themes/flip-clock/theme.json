@@ -1,0 +1,109 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "flip-clock",
+    "name": "Flip Clock",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "panel",
+      "x": 0,
+      "y": 0,
+      "source": "images/panel.png"
+    },
+    {
+      "type": "animation",
+      "id": "hour",
+      "x": 14,
+      "y": 65,
+      "source": "animations/hour",
+      "width": 100,
+      "height": 68,
+      "frames": 25,
+      "fps": 1,
+      "loop": true,
+      "bind": {
+        "frame": {
+          "source": "time.hour",
+          "input": [
+            0,
+            23
+          ],
+          "output": [
+            1,
+            24
+          ]
+        }
+      }
+    },
+    {
+      "type": "animation",
+      "id": "minute",
+      "x": 126,
+      "y": 65,
+      "source": "animations/minute",
+      "width": 100,
+      "height": 68,
+      "frames": 61,
+      "fps": 1,
+      "loop": true,
+      "bind": {
+        "frame": {
+          "source": "time.minute",
+          "input": [
+            0,
+            59
+          ],
+          "output": [
+            1,
+            60
+          ]
+        }
+      }
+    },
+    {
+      "type": "animation",
+      "id": "flap",
+      "x": 126,
+      "y": 42,
+      "source": "animations/flap",
+      "width": 100,
+      "height": 114,
+      "frames": 12,
+      "fps": 12,
+      "loop": false,
+      "bind": {
+        "frame": {
+          "source": "time.second",
+          "input": [
+            0,
+            1
+          ],
+          "output": [
+            1,
+            0
+          ],
+          "group": 6
+        }
+      }
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 198,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#ffc264"
+    }
+  ]
+}

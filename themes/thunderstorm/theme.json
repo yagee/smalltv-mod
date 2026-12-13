@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "thunderstorm",
+    "name": "Thunderstorm",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#090d1e"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "motion0",
+      "x": 0,
+      "y": 0,
+      "source": "animations/motion0",
+      "width": 240,
+      "height": 120,
+      "frames": 8,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 139,
+      "size": 56,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#e2e7ff"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 205,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#b6a8ff"
+    }
+  ]
+}
