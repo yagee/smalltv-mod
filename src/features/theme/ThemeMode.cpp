@@ -166,7 +166,14 @@ void ThemeMode::refreshData() {
 // the engine's next update() as a full repaint.
 void ThemeMode::invalidate(const Settings& s) {
   const bool onScreen = s.mode == MODE_THEME || (s.mode == MODE_CAROUSEL && s.carouselTheme);
-  if (loadedId_ != s.themeId || !onScreen) unload();
+  if (rotating_ || loadedId_ != s.themeId || !onScreen) unload();
+  rotating_ = ticking_ = backingOff_ = false;
+  nextOffset_ = visibleMs_ = failures_ = 0;
+  if (s.themeRotation.enabled) {
+    pending_.drop();
+    hasPrev_ = false;
+    acceptPending_ = false;
+  }
   // The select request remembered the mode before it and kept a pick to save.
   // If the settings moved on by another path (a config save that changed the
   // mode or the theme), that no longer applies: a later refusal must not put
@@ -209,6 +216,14 @@ __attribute__((noinline)) static void dropTheme(smalltv::Theme& theme) {
 //    frame.
 // Nothing here ends the program: the device goes on with the previous mode.
 __attribute__((noinline)) void ThemeMode::refuseForMemory(bool beforeBuild) {
+  if (rotating_) {
+    // A playlist item is never a manual selection. Skip it without
+    // rolling back the saved mode or writing settings.
+    unload();
+    attempted_ = true;
+    error_ = F("Not enough memory for this theme");
+    return;
+  }
   if (passedTheme_.waitsOnRefusal(loadedId_.c_str(), beforeBuild)) {
     passedTheme_.waited(loadedId_.c_str());   // its retry is a reload; the boot theme counts its waits
     dropPackage();
@@ -274,7 +289,7 @@ __attribute__((noinline)) bool ThemeMode::checkMargin() {
   if (!marginWatch_.check(millis(), ESP.getFreeHeap(), platformMaxFreeBlock(), limits)) {
     if (!marginWatch_.active()) {
       hasPrev_ = false;   // the load passed its test: the old selection no longer applies
-      passedTheme_.passed(loadedId_.c_str());   // a refusal of its reload will leave the settings alone
+      if (!rotating_) passedTheme_.passed(loadedId_.c_str());   // a refusal of its reload will leave the settings alone
     }
     return false;
   }
@@ -282,13 +297,55 @@ __attribute__((noinline)) bool ThemeMode::checkMargin() {
   return true;
 }
 #endif
+// Accumulate only visible time. wake() discards the gap after an overlay
+// or a carousel switch. Load at most one package per loop iteration.
+__attribute__((noinline)) bool ThemeMode::prepareRotation(const ThemeRotation& rotation) {
+  const uint32_t now = millis();
+  const bool failed = rotating_ && attempted_ && !package_;
+  if (ticking_) visibleMs_ += now - lastTick_;
+  lastTick_ = now;
+  if (failed) {
+    // At most one pass over the list before backing off. Do not retry
+    // broken packages on every frame when none of the clocks can run.
+    if (backingOff_) {
+      ticking_ = true;
+      if (visibleMs_ < 30000) return false;
+      backingOff_ = false;
+      failures_ = 0;
+    } else if (++failures_ >= ThemeRotation::count(rotation.ids.c_str())) {
+      visibleMs_ = 0;
+      backingOff_ = ticking_ = true;
+      return false;
+    }
+  } else if (rotating_ && visibleMs_ < rotation.seconds * 1000UL) {
+    ticking_ = bool(package_);
+    return true;
+  }
+  unload();
+  rotating_ = true;
+  ticking_ = false;
+  visibleMs_ = 0;
+  if (nextOffset_ >= rotation.ids.length()) nextOffset_ = 0;
+  const char* start = rotation.ids.c_str() + nextOffset_;
+  size_t n = strcspn(start, ",");
+  loadedId_.concat(start, n);
+  nextOffset_ = start[n] ? nextOffset_ + n + 1 : 0;
+  return true;
+}
+
 // Per-frame entry point: loads the selected theme at most once per selection
 // (via `attempted_`, so a failed load is not retried every call -- only on
 // the next invalidate()/selection change), then renders it. `attempted_` and
 // `loadedId_` together are the load state machine; everything past the load
 // block runs every call once a package is open.
 void ThemeMode::service(const Settings& s) {
-  if (loadedId_ != s.themeId) {
+  if (s.themeRotation.enabled) {
+    if (!prepareRotation(s.themeRotation)) {
+      if (!messageDrawn_) gfxMessage("THEMES", "No playable themes", C_WHITE);
+      messageDrawn_ = true;
+      return;
+    }
+  } else if (loadedId_ != s.themeId) {
     unload();
     loadedId_ = s.themeId;
   }
@@ -304,19 +361,19 @@ void ThemeMode::service(const Settings& s) {
     attempted_ = true;
 #if defined(SMALLTV_FAMILY_ESP8266)
     // Is this a reload of a theme that passed? Said before any check can refuse it.
-    passedTheme_.loadStarts(s.themeId.c_str());
+    if (!rotating_) passedTheme_.loadStarts(s.themeId.c_str());
 #endif
     std::string error;
     smalltv::Theme theme;
     // After a refusal the setting no longer names the theme; say why instead.
-    if (!smalltv::validId(s.themeId.c_str())) error = refusal_.length() ? refusal_.c_str() : "Select an installed theme";
+    if (!smalltv::validId(loadedId_.c_str())) error = refusal_.length() ? refusal_.c_str() : "Select an installed theme";
     else {
       file_.reset(new ThemeFile);
-      if (!file_->open("/themes/" + s.themeId + ".stheme")) error = "Theme file not found";
+      if (!file_->open("/themes/" + loadedId_ + ".stheme")) error = "Theme file not found";
       else {
         package_.reset(new smalltv::Package(*file_));
         if (!package_->load(theme, error)) package_.reset();
-        else if (theme.id != s.themeId.c_str()) {
+        else if (theme.id != loadedId_.c_str()) {
           error = "Theme ID mismatch";
           package_.reset();
         }
@@ -367,6 +424,7 @@ void ThemeMode::service(const Settings& s) {
     }
   }
   if (!package_) {
+    if (rotating_ && attempted_) return;
     if (!messageDrawn_) {
       gfxMessage("THEMES", error_.c_str(), C_WHITE);
       messageDrawn_ = true;
@@ -406,6 +464,11 @@ void ThemeMode::service(const Settings& s) {
 // through LittleFS) and this runs under service()'s frame. This only asks for
 // it; applyAccepted() makes it from the loop top. A refused theme never gets here.
 __attribute__((noinline)) void ThemeMode::acceptSelection(const Settings& s) {
+  if (rotating_) {
+    failures_ = 0;
+    if (!ticking_) { lastTick_ = millis(); ticking_ = true; }
+    return;
+  }
   if (!pending_.pending()) return;
 #if defined(SMALLTV_FAMILY_ESP8266)
   const bool passed = !marginWatch_.active();

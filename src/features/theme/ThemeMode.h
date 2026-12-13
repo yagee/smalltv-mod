@@ -33,6 +33,7 @@ class ThemeMode : public DisplayMode {
   void service(const Settings&) override;
   void invalidate(const Settings&) override;
   void wake(const Settings&) override {
+    ticking_ = false;  // leave time spent in other modes out of the rotation
     engine_.invalidate();
     messageDrawn_ = false;
   }
@@ -123,6 +124,11 @@ class ThemeMode : public DisplayMode {
 #endif
  private:
   void unload();
+  bool prepareRotation(const ThemeRotation& rotation);
+  uint32_t lastTick_ = 0, visibleMs_ = 0;
+  uint16_t nextOffset_ = 0;
+  uint8_t failures_ = 0;
+  bool rotating_ = false, ticking_ = false, backingOff_ = false;
   void refreshData();
   void acceptSelection(const Settings& s);
   void dropPackage();   // what release() frees: the package, the file and the engine's theme

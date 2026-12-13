@@ -24,11 +24,11 @@
 <section id="home">
 <div class="hero">
 <div class="intro">
-<div class="eyebrow">Yagee Edition <span>/</span> v3.18.0-yagee</div>
+<div class="eyebrow">Yagee Edition <span>/</span> v3.18.1-yagee</div>
 <h1>SmallTV Mod<span>.</span></h1>
-<p>Custom firmware for the GeekMagic SmallTV. Turn your 240 × 240 display into a live pixel clock and a notification screen for your tools.</p>
+<p>Custom firmware for the GeekMagic SmallTV. Rotate your favorite clock themes in any order and get animated notifications from your tools.</p>
 <div class="actions">
-<a href="https://github.com/yagee/smalltv-mod/releases/download/v3.18.0-yagee/firmware.bin" class="btn primary binary" download><svg><use href="#download"/></svg>Download firmware</a>
+<a href="https://github.com/yagee/smalltv-mod/releases/download/v3.18.1-yagee/firmware.bin" class="btn primary binary" download><svg><use href="#download"/></svg>Download firmware</a>
 <a href="#themes" class="btn">Explore themes <svg><use href="#arrow"/></svg></a>
 </div>
 <small>ESP8266 · ESP-12F · 4 MB flash</small>
@@ -42,6 +42,12 @@
 <div class="row"><h2>Clock themes <span id="count"></span></h2>
 <div class="actions"><label class="toggle"><input id="performanceMode" type="checkbox">Performance</label>
 <label class="toggle"><input id="live" type="checkbox" checked>Local time</label></div></div>
+<details class="rotation">
+<summary>How to rotate clock themes on your SmallTV</summary>
+<p>Install at least two <code>.stheme</code> files under <b>Display → Theme clocks</b> in the device web interface. Choose <b>Theme clock</b> as the display mode or include it in <b>Carousel</b>.</p>
+<p>Turn on <b>Rotate clock themes</b>, check the clocks you want and use ↑ and ↓ to set their order. Choose 10–3,600 seconds per clock and press <b>Save settings</b>.</p>
+<p>The timer counts only time on screen. It pauses during notifications and other carousel modes. To return to a single clock, turn rotation off, save and choose <b>Use theme</b>.</p>
+</details>
 <div id="filters" class="actions" role="group" aria-label="Theme filters">
 <button data-filter="all" aria-pressed="true">All</button><button data-filter="animated">Animated</button><button data-filter="minute">Minute progress</button><button data-filter="studio">Studio compatible</button>
 </div>
@@ -88,12 +94,13 @@
 <h2>Firmware</h2>
 <p>For the GeekMagic SmallTV with an ESP8266, ESP-12F module, 4 MB flash and a 240 × 240 display. Check your board before installing. ESP32 devices need a different image.</p>
 <div class="panel">
-<h3>v3.18.0-yagee</h3>
-<p>Standard build · firmware.bin · 988,800 bytes</p>
-<div class="actions"><a class="btn primary binary" href="https://github.com/yagee/smalltv-mod/releases/download/v3.18.0-yagee/firmware.bin" download><svg><use href="#download"/></svg>Download firmware</a>
+<h3>v3.18.1-yagee</h3>
+<p><b>Clock theme rotation</b> lets you choose which clocks appear, in what order and for how long. It works in Theme clock mode and in the carousel.</p>
+<p>Standard build · firmware.bin · 991,584 bytes</p>
+<div class="actions"><a class="btn primary binary" href="https://github.com/yagee/smalltv-mod/releases/download/v3.18.1-yagee/firmware.bin" download><svg><use href="#download"/></svg>Download firmware</a>
 <a class="btn" href="https://github.com/yagee/smalltv-mod/releases">All releases ↗</a></div>
 <h4>SHA-256</h4>
-<div class="snippet"><button data-copy="hash">Copy hash</button><pre id="hash">259674b21c9ad31ea1ab9238265b8300cc5166020a22197b7785e065422ca61f</pre></div>
+<div class="snippet"><button data-copy="hash">Copy hash</button><pre id="hash">c4d98aa346b2757f15329e0859a86db306e3dca4b2454da8b454f4e70834ca0a</pre></div>
 </div>
 <h3>Install or update</h3>
 <p>On an existing smalltv-mod installation, open the device web interface, go to <b>System</b> and upload <code>firmware.bin</code> using the manual firmware update. Keep power connected until the device restarts.</p>

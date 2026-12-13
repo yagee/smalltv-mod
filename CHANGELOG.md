@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.18.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.1-yagee) — 2026-12-14
+
+- Added optional [clock theme rotation](README.md#rotate-clock-themes) to **Display → Theme clocks**. Select installed clocks, reorder them with the arrows and choose 10–3,600 seconds per clock. Existing installations keep their single clock by default.
+- Paused the timer during notifications and other carousel modes. Each switch loads one clock at a time, skips packages that fail to load and leaves the saved settings untouched.
+- Added setup instructions to the [interactive lab](https://yagee.github.io/smalltv-mod/#themes). The release includes 52 standard clocks and 10 optional Eco variants in the offline lab.
+
 ## [lab-2026.12.13.2](https://github.com/yagee/smalltv-mod/tree/lab-2026.12.13.2) — 2026-12-13
 
 - Added 12 animated clocks to the [interactive gallery](https://yagee.github.io/smalltv-mod/#themes), bringing the collection to 52 standard themes and 10 optional Eco variants.

@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. This edition builds on [giovi321/smalltv-mod v3.18.0](https://github.com/giovi321/smalltv-mod/tree/v3.18.0).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.18.0](https://github.com/giovi321/smalltv-mod/tree/v3.18.0).
 
 [Interactive lab](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -10,7 +10,7 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-[Browse 52 clocks](https://yagee.github.io/smalltv-mod/#themes) and download individual themes from the live lab. Ten clocks also offer [Eco variants](docs/eco/) with slower animation. The [v3.18.0-yagee release](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee) includes the original 13 clocks.
+[Browse 52 clocks](https://yagee.github.io/smalltv-mod/#themes) and download individual themes from the live lab. Ten clocks also offer [Eco variants](docs/eco/) with slower animation. The [v3.18.1-yagee release](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.1-yagee) includes all 52 standard clocks in `themes.zip` and the Eco variants in the offline lab.
 
 For an offline snapshot, extract `smalltv-lab.zip` from a release and open `index.html`. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 
@@ -24,6 +24,19 @@ For an offline snapshot, extract `smalltv-lab.zip` from a release and open `inde
 ```
 
 The nine additional names are `codex`, `openai`, `openai_ascii`, `aperture`, `donut`, `ascii_cube`, `blackhole`, `matrix` and `reactor`. Omit `anim` to keep the original preset.
+
+## Rotate clock themes
+
+Starting with **v3.18.1-yagee**, the device can cycle through selected clocks. Rotation is off by default.
+
+1. In the device web interface, open **Display → Theme clocks** and install at least two `.stheme` packages.
+2. Choose **Theme clock** as the display mode, or enable **Theme clock** in **Carousel**.
+3. Turn on **Rotate clock themes**. Check the clocks you want and use ↑ and ↓ to put them in order.
+4. Set **Seconds per clock** from 10 to 3,600 (default 60) and press **Save settings**.
+
+The timer pauses during notifications and other carousel modes. For example, with 30 seconds per clock and a 10-second carousel slot, each clock appears for about three visits. The device keeps one package open at a time and skips clocks that fail to load. It saves the list and interval, so changing clocks requires no flash writes.
+
+To remove a clock from rotation, uncheck it and save. To switch back to one clock, turn rotation off, save and choose **Use theme**.
 
 ## Build a local release
 
@@ -80,7 +93,7 @@ The packer cuts opaque animation windows out of the backdrop and separates movin
 | `smalltv-lab.zip` | Offline lab, firmware.bin, previews and installable themes |
 | `SHA256SUMS` | Checksums for the other three files |
 
-The initial tag is `v3.18.0-yagee`. For each subsequent firmware release increase the numeric `FW_VERSION` in [src/config.h](src/config.h) before building, for example to `3.18.1`. The updater compares three numeric components and ignores suffixes. Keep minor and patch values below 100. The first switch from an upstream image requires manual installation. A public release with the exact asset name `firmware.bin` must exist for GitHub updates to work. A theme-only release marked latest would break update discovery.
+The initial tag is `v3.18.0-yagee`. For each subsequent firmware release increase the numeric `FW_VERSION` in [src/config.h](src/config.h) before building, for example from `3.18.1` to `3.18.2`. The updater compares three numeric components and ignores suffixes. Keep minor and patch values below 100. The first switch from an upstream image requires manual installation. A public release with the exact asset name `firmware.bin` must exist for GitHub updates to work. A theme-only release marked latest would break update discovery.
 
 ## Credits
 

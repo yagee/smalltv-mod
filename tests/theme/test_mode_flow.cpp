@@ -1507,6 +1507,57 @@ static void testAnIdenticalFetchAllocatesNothingMore() {
   CHECK_EQUAL(identical, idleFrameAllocations());   // a frame that is told of nothing builds nothing
 }
 
+static void testRotation() {
+  install(Other, 1, 4);
+  reset(MODE_CAROUSEL, Light);
+  cfg.carouselTheme = true;
+  auto& r = cfg.themeRotation;
+  JsonDocument doc;
+  auto o = doc.to<JsonObject>();
+  o["ids"] = "other,missing,light";
+  o["enabled"] = true;
+  o["seconds"] = 1;
+  r.read(o);
+  CHECK(r.enabled && r.seconds == 10 && r.includes(Light));
+  CHECK(!r.includes("oth") && ThemeRotation::count("one,one") < 0);
+  CHECK(ThemeRotation::count("one,../bad") < 0 && ThemeRotation::count("one,") < 0);
+  JsonDocument saved;
+  r.write(saved.to<JsonObject>());
+  ThemeRotation copy;
+  copy.read(saved.as<JsonObjectConst>());
+  CHECK(copy.ids == r.ids && copy.seconds == r.seconds && copy.enabled);
+  appInvalidate();
+  g_millis = UINT32_MAX-2000;
+  frames(5100);
+  CHECK(g_themeMode.runs(Other));
+  g_millis += 60000; // another page or notification
+  g_themeMode.wake(cfg);
+  frames(5000);
+  CHECK(g_themeMode.runs(Other));
+  frames(200);
+  CHECK(g_themeMode.runs(Light) && screen.empty());
+  frames(10000);
+  CHECK(g_themeMode.runs(Other) && saves == 0 && cfg.themeId == Light);
+  r.ids = "heavy,light";
+  appInvalidate();
+  noRoomFor(Heavy);
+  frames(100);
+  plenty();
+  frames(100);
+  CHECK(g_themeMode.runs(Light) && saves == 0 && cfg.carouselTheme);
+  r.ids = "gone,missing";
+  appInvalidate();
+  frames(500);
+  CHECK(lastText() == "No playable themes");
+  install("gone", 1, 4);
+  frames(31000);
+  CHECK(g_themeMode.runs("gone"));
+  r.enabled = false;
+  appInvalidate();
+  frames(100);
+  CHECK(g_themeMode.runs(Light) && saves == 0);
+}
+
 int main() {
   install(Heavy, 32, 128);
   install(Light, 1, 5);
@@ -1594,6 +1645,7 @@ int main() {
   testTheBlockIsGivenBackWhenTheThemeLeavesTheScreen();
   testAFailedFetchMakesNoBlock();
   testAChangedPackageStartsWithNoValues();
+  testRotation();
   if (failures) {
     std::printf("mode flow tests: %d failure(s)\n", failures);
     return 1;
