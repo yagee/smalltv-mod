@@ -1,5 +1,13 @@
 # Changelog
 
+## [lab-2026.12.14](https://github.com/yagee/smalltv-mod/releases/tag/lab-2026.12.14) — 2026-12-14
+
+- Added all six built-in animations to [Animation Studio](https://yagee.github.io/smalltv-mod/#animations). Browse 15 animations in two groups, Yagee Edition and Built-in. Previews use the firmware's frame timing, palettes and sizing for one or two lines of text.
+- Updated the [API builder](https://yagee.github.io/smalltv-mod/#api) to start with the `info` preset and its default color. Enable **Custom color** to start with Matrix green (`#00FF41`). JSON and cURL omit unset colors and empty title, label and duration fields.
+- Grouped the installation and rotation guides above the [clock gallery](https://yagee.github.io/smalltv-mod/#themes) filters.
+
+Device firmware stays at [v3.18.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.1-yagee).
+
 ## [v3.18.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.1-yagee) — 2026-12-14
 
 - Added optional [clock theme rotation](README.md#rotate-clock-themes) to **Display → Theme clocks**. Select installed clocks, reorder them with the arrows and choose 10–3,600 seconds per clock. Existing installations keep their single clock by default.

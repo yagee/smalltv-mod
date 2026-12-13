@@ -42,20 +42,24 @@
 <div class="row"><h2>Clock themes <span id="count"></span></h2>
 <div class="actions"><label class="toggle"><input id="performanceMode" type="checkbox">Performance</label>
 <label class="toggle"><input id="live" type="checkbox" checked>Local time</label></div></div>
+<div class="clock-guides">
+<details>
+<summary>How to install a clock theme</summary>
+<p>Download a .stheme file. In your device’s web interface open <b>Display → Theme clocks → Install .stheme</b>, select the package and click <b>Use theme</b>. Set your time zone under <b>Clock &amp; night mode</b>.</p>
+<p>Spec 1 themes open in SmallTV Studio V1. Minute progress themes require smalltv-mod 3.4.0 or later. Nixie Tube, Flip Clock, Dot Matrix and Seven Segment use Spec 2 frame bindings and require 3.9.0 or later. Turn off Local time to preview a minute change after four seconds.</p>
+</details>
 <details class="rotation">
-<summary>How to rotate clock themes on your SmallTV</summary>
+<summary>How to rotate clock themes</summary>
 <p>Install at least two <code>.stheme</code> files under <b>Display → Theme clocks</b> in the device web interface. Choose <b>Theme clock</b> as the display mode or include it in <b>Carousel</b>.</p>
 <p>Turn on <b>Rotate clock themes</b>, check the clocks you want and use ↑ and ↓ to set their order. Choose 10–3,600 seconds per clock and press <b>Save settings</b>.</p>
 <p>The timer counts only time on screen. It pauses during notifications and other carousel modes. To return to a single clock, turn rotation off, save and choose <b>Use theme</b>.</p>
 </details>
+</div>
 <div id="filters" class="actions" role="group" aria-label="Theme filters">
 <button data-filter="all" aria-pressed="true">All</button><button data-filter="animated">Animated</button><button data-filter="minute">Minute progress</button><button data-filter="studio">Studio compatible</button>
 </div>
 <p id="profileIntro" hidden>Open a clock to see its redraw map and simulate a slower display. Rates come from a 60-second desktop replay across midnight. Review flags are estimates.</p>
 <div class="grid" id="clocks"></div>
-<details><summary>How to install a clock theme</summary>
-<p>Download a .stheme file. In your device’s web interface open <b>Display → Theme clocks → Install .stheme</b>, select the package and click <b>Use theme</b>. Set your time zone under <b>Clock &amp; night mode</b>.</p>
-<p>Spec 1 themes open in SmallTV Studio V1. Minute progress themes require smalltv-mod 3.4.0 or later. Nixie Tube, Flip Clock, Dot Matrix and Seven Segment use Spec 2 frame bindings and require 3.9.0 or later. Turn off Local time to preview a minute change after four seconds.</p></details>
 </div>
 </section>
 <section id="builder" class="section" hidden>
@@ -64,12 +68,18 @@
 <p id="builderNote"></p>
 <div class="workbench">
 <form id="settings">
-<label>Animation<select id="anim"></select></label>
-<div class="pair"><label>Color<span class="color"><input type="color" id="ink" value="#00ff41"><output id="hex" for="ink"></output></span></label>
-<label>Duration (seconds)<input id="ttl" type="number" min="2" max="120" value="8" required></label></div>
+<label>Animation<select id="anim">
+<optgroup id="editionOptions" label="Yagee Edition"></optgroup>
+<optgroup id="builtinOptions" label="Built-in"></optgroup>
+</select></label>
+<div class="pair"><div class="color-field">
+<label class="toggle"><input id="customColor" type="checkbox">Custom color</label>
+<div class="color"><input type="color" id="ink" aria-label="Notification color" value="#00ff41" hidden><span id="presetSwatch" hidden></span><output id="hex" for="ink customColor preset"></output></div>
+</div>
+<label>Duration (seconds)<input id="ttl" type="number" min="2" max="120" value="8" placeholder="Preset"></label></div>
 <div class="pair"><label>Title<input id="titleText" maxlength="19" value="CODEX"></label>
 <label>Label<input id="labelText" maxlength="19" value="Task finished"></label></div>
-<div class="pair"><label>Preset<select id="preset"><option>done</option><option>info</option><option>warning</option><option>alert</option><option>waiting</option></select></label>
+<div class="pair"><label>Preset<select id="preset"><option>done</option><option selected>info</option><option>warning</option><option>alert</option><option>waiting</option></select></label>
 <label>Device host<input id="host" value="smalltv.local" required maxlength="253" spellcheck="false"></label></div>
 <div class="row"><label class="toggle"><input type="checkbox" id="auth">Digest auth</label><button type="reset">Reset</button></div>
 </form>
@@ -80,11 +90,14 @@
 <div class="snippet"><button data-copy="json">Copy JSON</button><pre id="json"></pre></div>
 <div class="snippet"><button data-copy="curl">Copy cURL</button><pre id="curl"></pre></div>
 </div>
-<div id="gallery"><h3>Choose an animation</h3><div class="grid" id="effects"></div></div>
+<div id="gallery">
+<h3>Yagee Edition</h3><div class="grid" id="effects"></div>
+<h3>Built-in</h3><div class="grid" id="builtinEffects"></div>
+</div>
 <div id="reference">
 <h3>Using the API</h3>
 <p>Enter the device hostname or IP address, then run the cURL command in a POSIX shell on the same network. Enable Digest auth if your device has a password. cURL will prompt for it. Change <code>admin</code> if your username differs.</p>
-<p>The preset supplies defaults. Omit <code>anim</code> for the standard animation. Use <code>ttl</code> for 2–120 seconds and optional <code>priority</code> for a value from 0 to 3. These previews loop and use single-line ASCII text.</p>
+<p>Turn off Custom color to use the preset color. Empty title, label and duration fields are omitted from the request. Omit <code>anim</code> for the standard animation. Use <code>ttl</code> for 2–120 seconds and optional <code>priority</code> for a value from 0 to 3. These previews loop and use single-line ASCII text.</p>
 <h3>Responses</h3>
 <dl><dt>200</dt><dd>Accepted or queued</dd><dt>400</dt><dd>Invalid JSON, type, animation or color</dd><dt>429</dt><dd>Queue full</dd><dt>503</dt><dd>Insufficient memory</dd></dl>
 </div>

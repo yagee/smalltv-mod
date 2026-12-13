@@ -32,24 +32,25 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
  */
 const font5=atob('AAAAAAAAAF8AAAAHAAcAFH8UfxQkKn8qEiMTCGRiNklWIFAACAcDAAAcIkEAAEEiHAAqHH8cKggIPggIAIBwMAAICAgICAAAYGAAIBAIBAI+UUlFPgBCf0AAcklJSUYhQUlNMxgUEn8QJ0VFRTk8SklJMUEhEQkHNklJSTZGSUkpHgAAFAAAAEA0AAAACBQiQRQUFBQUAEEiFAgCAVkJBj5BXVlOfBIREnx/SUlJNj5BQUEif0FBQT5/SUlJQX8JCQkBPkFBUXN/CAgIfwBBf0EAIEBBPwF/CBQiQX9AQEBAfwIcAn9/BAgQfz5BQUE+fwkJCQY+QVEhXn8JGSlGJklJSTIDAX8BAz9AQEA/HyBAIB8/QDhAP2MUCBRjAwR4BANhWUlNQwB/QUFBAgQIECAAQUFBfwQCAQIEQEBAQEAAAwcIACBUVHhAfyhERDg4REREKDhERCh/OFRUVBgACH4JAhikpJx4fwgEBHgARH1AACBAQD0AfxAoRAAAQX9AAHwEeAR4fAgEBHg4REREOPwYJCQYGCQkGPx8CAQECEhUVFQkBAQ/RCQ8QEAgfBwgQCAcPEAwQDxEKBAoREyQkJB8RGRUTEQACDZBAAAAdwAAAEE2CAACAQIEAg==');
-function firmwarePreview(c,name,frame,color,title,label){
+function firmwarePreview(c,anim,frame,color,title,label){
  const lines=Number(!!title)+Number(!!label);
  const height=240-[7,30,59][lines];
  const rgb=parseInt(color.slice(1),16);
- const anim=notifications[name];
- const shades=Array.from({length:17},(_,level)=>{
-  const channel=(v,m)=>floor(floor(v*level/16)*255/m);
+ const scale=anim.scale||16;
+ const shades=Array.from({length:scale+1},(_,level)=>{
+  const channel=(v,m)=>floor(floor(v*level/scale)*255/m);
   return [channel(rgb>>19,31),channel(rgb>>10&63,63),channel(rgb>>3&31,31)];
  });
  c.fillStyle='#000';c.fillRect(0,0,240,240);
+ const colors=anim.palette||shades;
  const {w,h,levels,bitmap}=anim;
  const start=frame%4*w+floor(frame/4)*4*w*h;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const pixel=shades[levels[start+y*4*w+x]], i=4*(y*w+x);
+  const pixel=colors[levels[start+y*4*w+x]], i=4*(y*w+x);
   bitmap.data[i]=pixel[0];bitmap.data[i+1]=pixel[1];bitmap.data[i+2]=pixel[2];bitmap.data[i+3]=255;
  }
  c.putImageData(bitmap,floor((240-w)/2),floor((height-h)/2));
- c.fillStyle='rgb('+shades[16].join(',')+')';
+ c.fillStyle='rgb('+shades[scale].join(',')+')';
  function line(str,y){
   if(/[^ -~]/.test(str)){
    c.font='bold 18px monospace';c.textAlign='center';c.textBaseline='top';c.fillText(str,120,y,228);return;
@@ -67,6 +68,10 @@ function firmwarePreview(c,name,frame,color,title,label){
  if(label)line(label,217);
 }
 async function loadFrames(anim){
+ if(anim.single)loadFrames(anim.single);
+ if(anim.palette)anim.palette=anim.palette.map(v=>[
+  floor((v>>11)*255/31),floor((v>>5&63)*255/63),floor((v&31)*255/31)
+ ]);
  const img=new Image();
  img.src='data:image/png;base64,'+anim.png;
  await img.decode();
@@ -425,14 +430,26 @@ cycle(0);
 
 const quote=value=>"'"+value.replaceAll("'","'\\''")+"'";
 const presets={done:'TASK DONE',info:'INFO',warning:'WARNING',alert:'ALERT',waiting:'NEEDS YOU'};
+// Untinted RGB565 accents from NotifyTypes.h, expanded to RGB888.
+const presetColors={info:'#0081ff',warning:'#ffff00',alert:'#ff0000',done:'#de7552',waiting:'#de7552'};
 let payload,paused=false,elapsed=0,previous=performance.now();
 function updateRequest(){
  if(!effectsReady)return;
  const host=$('host').value.trim(),ttl=$('ttl').valueAsNumber;
  const name=$('anim').value;
- payload={type:$('preset').value,anim:name,color:$('ink').value,title:$('titleText').value,label:$('labelText').value,ttl};
- $('hex').textContent=payload.color.toUpperCase();
- $('selection').textContent=name+' · 240 × 240';
+ const custom=$('customColor').checked;
+ const title=$('titleText').value,label=$('labelText').value;
+ payload={type:$('preset').value,anim:name};
+ if(custom)payload.color=$('ink').value;
+ if(title.trim())payload.title=title;
+ if(label.trim())payload.label=label;
+ if(Number.isFinite(ttl))payload.ttl=ttl;
+ const color=payload.color||presetColors[payload.type];
+ $('ink').hidden=!custom;
+ $('presetSwatch').hidden=custom;
+ $('presetSwatch').style.backgroundColor=color;
+ $('hex').textContent=color.toUpperCase();
+ $('selection').textContent=name+' · 240 × 240'+(notifications[name].palette?' · Text color only':'');
  for(const [key,item] of Object.entries(notifications)){
   item.button.setAttribute('aria-pressed',name===key);
   item.last=-1;
@@ -440,7 +457,7 @@ function updateRequest(){
  let error='';
  if(!/^[a-z0-9][a-z0-9.-]*(:[0-9]{1,5})?$/i.test(host))error='Enter a hostname or IP address.';
  else if(!$('ttl').validity.valid)error='Use 2–120 whole seconds.';
- else if(/[^ -~]/.test(payload.title+payload.label))error='Use printable ASCII text.';
+ else if(/[^ -~]/.test(title+label))error='Use printable ASCII text.';
  $('status').textContent=error;
  const json=JSON.stringify(payload,null,2);
  $('json').textContent=error?'':json;
@@ -462,7 +479,7 @@ function loadEffects(){
  };
  script.onload=()=>{
   for(const [name,item] of Object.entries(notifications)){
-   $('anim').add(new Option(name,name));
+   $(item.builtin?'builtinOptions':'editionOptions').append(new Option(name,name,name==='codex'));
    const button=item.button=document.createElement('button');
    button.className='effect';
    button.innerHTML=canvas+'<strong>'+name+'</strong>';
@@ -472,7 +489,7 @@ function loadEffects(){
     $('builder').scrollIntoView();
    };
    item.screen=button.querySelector('canvas');
-   $('effects').append(button);
+   $(item.builtin?'builtinEffects':'effects').append(button);
   }
   effectsReady=true;
   $('status').textContent='';
@@ -481,18 +498,27 @@ function loadEffects(){
  };
  document.head.append(script);
 }
+function effectFrame(item,ms){
+ if(!item.holds)return floor(ms/item.period)%item.frames;
+ let time=ms%item.holds.reduce((sum,hold)=>sum+hold,0);
+ return item.holds.findIndex(hold=>(time-=hold)<0);
+}
 function renderEffects(){
  for(const [name,item] of Object.entries(notifications)){
-  if(!item.levels||$('gallery').hidden&&name!==payload.anim)continue;
-  const frame=floor(elapsed/item.period)%item.frames;
+  const anim=item.single&&!(payload.title&&payload.label)?item.single:item;
+  if(!anim.levels||$('gallery').hidden&&name!==payload.anim)continue;
+  const frame=effectFrame(anim,elapsed);
   if(frame===item.last)continue;
   item.last=frame;
   const title=payload.title||(!payload.label?presets[payload.type]:'');
-  firmwarePreview(context(item.screen),name,frame,payload.color,title,payload.label);
+  firmwarePreview(context(item.screen),anim,frame,payload.color||presetColors[payload.type],title,payload.label);
   if(name===payload.anim)context($('selected')).drawImage(item.screen,0,0);
  }
 }
 $('settings').onsubmit=e=>e.preventDefault();
+$('customColor').oninput=()=>{
+ if($('customColor').checked)$('ink').value=$('ink').defaultValue;
+};
 $('settings').oninput=updateRequest;
 $('settings').onreset=()=>setTimeout(updateRequest,0);
 $('pause').onclick=()=>{
