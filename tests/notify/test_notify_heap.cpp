@@ -27,6 +27,7 @@
 #include <string.h>
 #include <Arduino_GFX_Library.h>
 #include "NotifyMode.h"
+#include "NotifyAnims.h"
 #include "Gfx.h"
 
 // ---- stand-ins the real sources link against --------------------------------
@@ -332,6 +333,54 @@ int main() {
     CHECK(g_notifyMode.queued() == 0, "nothing left behind it");
     drain();
     CHECK(liveBlocks() == 0, "given back (%d)", liveBlocks());
+  }
+
+  // The done preset keeps its pixel frames unless explicitly overridden.
+  {
+    NotifyRequest r;
+    r.type = "done";
+    r.color = "cyan";
+    r.title = "CODEX";
+    r.label = "Task finished";
+    r.ttlSec = 8;
+    const unsigned rows = g_gfx.rows;
+    CHECK((int)g_notifyMode.request(r) == R_ACCEPTED, "plain done accepted");
+    tick();
+    CHECK(g_gfx.rows == rows, "done still uses pixel frames");
+    drain();
+
+    r.anim = "codex";
+    CHECK((int)g_notifyMode.request(r) == R_ACCEPTED, "codex override accepted");
+    tick();
+    CHECK(g_gfx.rows > rows, "codex draws procedural rows");
+    drain();
+
+    r.anim = "aperture";
+    CHECK(notifyAnimFind(r.anim) == NOTIFY_ANIM_ID_APERTURE, "distinct aperture entry");
+    CHECK(notifyAnimFind("codex") == NOTIFY_ANIM_ID_CODEX, "codex entry unchanged");
+    CHECK((int)g_notifyMode.request(r) == R_ACCEPTED, "aperture override accepted");
+    const unsigned before = g_gfx.rows;
+    tick();
+    CHECK(g_gfx.rows > before, "aperture draws procedural rows");
+    drain();
+
+    const char* names[] = {"openai", "openai_ascii", "donut", "ascii_cube",
+                           "blackhole", "matrix", "reactor"};
+    int nextId = NOTIFY_ANIM_ID_OPENAI;
+    for (const char* name : names) {
+      const int id = nextId++;
+      r.anim = name;
+      CHECK(notifyAnimFind(r.anim) == id, "%s registry entry", r.anim);
+      CHECK((int)g_notifyMode.request(r) == R_ACCEPTED, "%s accepted", r.anim);
+      const auto& a = notify_anim_table[id];
+      const unsigned start = g_gfx.rows;
+      tick();
+      for (int i = 1; i < notifyAnimFrames(a); ++i)
+        advanceMs(notifyAnimHold(a, i - 1));
+      CHECK(g_gfx.rows - start == unsigned(notifyAnimH(a)) * notifyAnimFrames(a),
+            "%s renders one full cycle with title and label", r.anim);
+      drain();
+    }
   }
 
   // ---- many runs, nothing leaks --------------------------------------------------

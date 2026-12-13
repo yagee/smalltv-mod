@@ -1,0 +1,106 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "amber-bay",
+    "name": "Amber Bay",
+    "author": "https://github.com/yagee",
+    "version": "1.0.1"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#071928"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "source": "images/scene.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 138,
+      "size": 56,
+      "value": "{HH}:{MM}",
+      "color": "#fff5ed",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "day",
+      "x": 17,
+      "y": 210,
+      "size": 16,
+      "value": "{WD}",
+      "color": "#ffb765",
+      "anchor": "top-left"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 225,
+      "y": 210,
+      "size": 16,
+      "value": "{DD}.{MO}.{YYYY}",
+      "color": "#9de5ec",
+      "anchor": "top-right"
+    },
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "id": "rail",
+      "x": 16,
+      "y": 105,
+      "width": 208,
+      "height": 2,
+      "fill": "#397e92"
+    },
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "id": "minute",
+      "x": 16,
+      "y": 105,
+      "width": 1,
+      "height": 2,
+      "fill": "#ffc475",
+      "bind": {
+        "width": {
+          "source": "time.second",
+          "input": [
+            0,
+            59
+          ],
+          "output": [
+            0,
+            208
+          ]
+        }
+      }
+    },
+    {
+      "type": "image",
+      "id": "traveler",
+      "source": "images/traveler.png",
+      "x": 5,
+      "y": 86,
+      "bind": {
+        "x": {
+          "source": "time.second",
+          "input": [
+            0,
+            59
+          ],
+          "output": [
+            5,
+            213
+          ]
+        }
+      }
+    }
+  ]
+}

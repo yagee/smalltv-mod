@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0e0d">
+<title>SmallTV Mod · Yagee Edition</title>
+<link rel="icon" type="image/svg+xml" href="src/assets/logo.svg">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</svg>
+<header><div class="wrap top">
+<a class="brand" href="#home"><img src="src/assets/logo.svg" width="36" height="36" alt="">SmallTV<span>Mod</span></a>
+<nav aria-label="Main"><a href="#themes">Themes</a><a href="#animations">Animations</a><a href="#firmware">Firmware</a><a href="#api">API</a></nav>
+<a class="github" href="https://github.com/yagee/smalltv-mod">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<section id="home">
+<div class="hero">
+<div class="intro">
+<div class="eyebrow">Yagee Edition <span>/</span> v3.18.0-yagee</div>
+<h1>SmallTV Mod<span>.</span></h1>
+<p>Custom firmware for the GeekMagic SmallTV. Turn your 240 × 240 display into a live pixel clock and a notification screen for your tools.</p>
+<div class="actions">
+<a href="https://github.com/yagee/smalltv-mod/releases/download/v3.18.0-yagee/firmware.bin" class="btn primary binary" download><svg><use href="#download"/></svg>Download firmware</a>
+<a href="#themes" class="btn">Explore themes <svg><use href="#arrow"/></svg></a>
+</div>
+<small>ESP8266 · ESP-12F · 4 MB flash</small>
+</div>
+<div class="showcase">
+<button id="device" aria-label="Enlarge featured clock"><canvas width="240" height="240" id="featured"></canvas><i></i></button>
+<div class="carousel"><button id="prev" aria-label="Previous theme">‹</button><span id="featuredName" aria-live="polite"></span><button id="next" aria-label="Next theme">›</button></div>
+</div>
+</div>
+<div id="themes" class="section">
+<div class="row"><h2>Clock themes <span id="count"></span></h2>
+<label class="toggle"><input id="live" type="checkbox" checked>Local time</label></div>
+<div id="filters" class="actions" role="group" aria-label="Theme filters">
+<button data-filter="all" aria-pressed="true">All</button><button data-filter="animated">Animated</button><button data-filter="minute">Minute progress</button><button data-filter="studio">Studio compatible</button>
+</div>
+<div class="grid" id="clocks"></div>
+<details><summary>How to install a clock theme</summary>
+<p>Download a .stheme file. In your device’s web interface open <b>Display → Theme clocks → Install .stheme</b>, select the package and click <b>Use theme</b>. Set your time zone under <b>Clock &amp; night mode</b>.</p>
+<p>Spec 1 themes open in SmallTV Studio V1. Spec 2 themes use live time bindings and require smalltv-mod 3.4.0 or later.</p></details>
+</div>
+</section>
+<section id="builder" class="section" hidden>
+<div class="eyebrow" id="builderTag">Notifications</div>
+<div class="row"><h2 id="builderHeading">Animation studio</h2><button id="pause">Pause previews</button></div>
+<p id="builderNote"></p>
+<div class="workbench">
+<form id="settings">
+<label>Animation<select id="anim"></select></label>
+<div class="pair"><label>Color<span class="color"><input type="color" id="ink" value="#00ff41"><output id="hex" for="ink"></output></span></label>
+<label>Duration (seconds)<input id="ttl" type="number" min="2" max="120" value="8" required></label></div>
+<div class="pair"><label>Title<input id="titleText" maxlength="19" value="CODEX"></label>
+<label>Label<input id="labelText" maxlength="19" value="Task finished"></label></div>
+<div class="pair"><label>Preset<select id="preset"><option>done</option><option>info</option><option>warning</option><option>alert</option><option>waiting</option></select></label>
+<label>Device host<input id="host" value="smalltv.local" required maxlength="253" spellcheck="false"></label></div>
+<div class="row"><label class="toggle"><input type="checkbox" id="auth">Digest auth</label><button type="reset">Reset</button></div>
+</form>
+<div class="monitor"><canvas id="selected" width="240" height="240"></canvas><small id="selection"></small></div>
+</div>
+<div id="request">
+<div class="row"><h3><span class="method">POST</span> /api/notify</h3><span id="status" role="status"></span></div>
+<div class="snippet"><button data-copy="json">Copy JSON</button><pre id="json"></pre></div>
+<div class="snippet"><button data-copy="curl">Copy cURL</button><pre id="curl"></pre></div>
+</div>
+<div id="gallery"><h3>Choose an animation</h3><div class="grid" id="effects"></div></div>
+<div id="reference">
+<h3>Using the API</h3>
+<p>Enter the device hostname or IP address, then run the cURL command in a POSIX shell on the same network. Enable Digest auth if your device has a password. cURL will prompt for it. Change <code>admin</code> if your username differs.</p>
+<p>The preset supplies defaults. Omit <code>anim</code> for the standard animation. Use <code>ttl</code> for 2–120 seconds and optional <code>priority</code> for a value from 0 to 3. These previews loop and use single-line ASCII text.</p>
+<h3>Responses</h3>
+<dl><dt>200</dt><dd>Accepted or queued</dd><dt>400</dt><dd>Invalid JSON, type, animation or color</dd><dt>429</dt><dd>Queue full</dd><dt>503</dt><dd>Insufficient memory</dd></dl>
+</div>
+</section>
+<section id="firmware" class="section" hidden>
+<div class="eyebrow">Yagee Edition</div>
+<h2>Firmware</h2>
+<p>For the GeekMagic SmallTV with an ESP8266, ESP-12F module, 4 MB flash and a 240 × 240 display. Check your board before installing. ESP32 devices need a different image.</p>
+<div class="panel">
+<h3>v3.18.0-yagee</h3>
+<p>Standard build · firmware.bin · 988,800 bytes</p>
+<div class="actions"><a class="btn primary binary" href="https://github.com/yagee/smalltv-mod/releases/download/v3.18.0-yagee/firmware.bin" download><svg><use href="#download"/></svg>Download firmware</a>
+<a class="btn" href="https://github.com/yagee/smalltv-mod/releases">All releases ↗</a></div>
+<h4>SHA-256</h4>
+<div class="snippet"><button data-copy="hash">Copy hash</button><pre id="hash">259674b21c9ad31ea1ab9238265b8300cc5166020a22197b7785e065422ca61f</pre></div>
+</div>
+<h3>Install or update</h3>
+<p>On an existing smalltv-mod installation, open the device web interface, go to <b>System</b> and upload <code>firmware.bin</code> using the manual firmware update. Keep power connected until the device restarts.</p>
+<p>For a device running stock firmware, check the <a href="https://giovi321.github.io/smalltv-mod/">upstream installation guide ↗</a> for your model first. The first switch to Yagee Edition requires manual installation.</p>
+<p>Subsequent GitHub updates use the latest stable release from <code>yagee/smalltv-mod</code>. The numeric version must increase for the device to offer an update.</p>
+</section>
+</main>
+<footer class="wrap"><span>SmallTV Mod · Yagee Edition</span><a href="https://github.com/giovi321/smalltv-mod">Upstream project ↗</a></footer>
+<dialog id="viewer" aria-labelledby="modalTitle">
+<div class="row"><h3 id="modalTitle"></h3><button id="close" aria-label="Close preview">✕</button></div>
+<canvas id="large" width="240" height="240"></canvas>
+<div class="row"><small id="info"></small><a id="save" class="btn primary" download>Download .stheme</a></div>
+</dialog>
+<script src="catalog.js"></script><script src="notifications.js"></script><script src="lab.js"></script>
+</body></html>

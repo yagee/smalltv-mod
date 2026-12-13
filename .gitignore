@@ -42,3 +42,7 @@ dependencies.lock
 
 # manual quotes-branch staging dir (see .github/scripts/fetch-quotes.mjs)
 /out/
+
+# Local release environment and generated release files
+/.venv-release/
+/dist/

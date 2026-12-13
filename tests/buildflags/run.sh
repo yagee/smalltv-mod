@@ -15,6 +15,9 @@
 set -eu
 cd "$(dirname "$0")/../.."
 JSON_INCLUDE=.pio/libdeps/smalltv_esp32_8mb/ArduinoJson/src
+if [ ! -d "$JSON_INCLUDE" ]; then
+  JSON_INCLUDE=.pio/libdeps/smalltv/ArduinoJson/src
+fi
 OUT=/tmp/smalltv-buildflags
 mkdir -p "$OUT"
 

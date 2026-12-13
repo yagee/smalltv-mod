@@ -1,0 +1,180 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "digital-rain",
+    "name": "Digital Rain",
+    "author": "https://github.com/yagee",
+    "version": "1.0.1"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#000000"
+  },
+  "layers": [
+    {
+      "type": "animation",
+      "id": "rain0",
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 68,
+      "frames": 10,
+      "fps": 5,
+      "loop": true,
+      "source": "animations/rain"
+    },
+    {
+      "type": "animation",
+      "id": "rain1",
+      "x": 0,
+      "y": 172,
+      "width": 240,
+      "height": 68,
+      "frames": 10,
+      "fps": 5,
+      "loop": true,
+      "source": "animations/rain"
+    },
+    {
+      "type": "text",
+      "id": "glow0",
+      "x": 121,
+      "y": 84,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "size": 56,
+      "color": "#004722"
+    },
+    {
+      "type": "text",
+      "id": "glow1",
+      "x": 125,
+      "y": 84,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "size": 56,
+      "color": "#004722"
+    },
+    {
+      "type": "text",
+      "id": "glow2",
+      "x": 123,
+      "y": 86,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "size": 56,
+      "color": "#004722"
+    },
+    {
+      "type": "text",
+      "id": "glow3",
+      "x": 123,
+      "y": 82,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "size": 56,
+      "color": "#004722"
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 84,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "size": 56,
+      "color": "#b6ffca"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 148,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "size": 16,
+      "color": "#39f97a"
+    },
+    {
+      "id": "corner9_78_8",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 9,
+      "y": 78,
+      "width": 8,
+      "height": 1,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner9_78_1",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 9,
+      "y": 78,
+      "width": 1,
+      "height": 7,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner9_168_8",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 9,
+      "y": 168,
+      "width": 8,
+      "height": 1,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner9_168_1",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 9,
+      "y": 162,
+      "width": 1,
+      "height": 7,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner230_78_8",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 223,
+      "y": 78,
+      "width": 8,
+      "height": 1,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner230_78_1",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 230,
+      "y": 78,
+      "width": 1,
+      "height": 7,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner230_168_8",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 223,
+      "y": 168,
+      "width": 8,
+      "height": 1,
+      "fill": "#139650"
+    },
+    {
+      "id": "corner230_168_1",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 230,
+      "y": 162,
+      "width": 1,
+      "height": 7,
+      "fill": "#139650"
+    }
+  ]
+}

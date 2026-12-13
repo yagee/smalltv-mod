@@ -1,0 +1,146 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "night-terminal-minute",
+    "name": "Night Terminal Minute",
+    "author": "https://github.com/yagee",
+    "version": "1.3.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#0b1420"
+  },
+  "layers": [
+    {
+      "id": "prompt",
+      "type": "text",
+      "x": 16,
+      "y": 13,
+      "value": ">_",
+      "size": 16,
+      "color": "#47c2ff",
+      "anchor": "top-left"
+    },
+    {
+      "id": "shell",
+      "type": "text",
+      "x": 50,
+      "y": 13,
+      "value": "localtime",
+      "size": 16,
+      "color": "#7f93ab",
+      "anchor": "top-left"
+    },
+    {
+      "id": "dot0",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 193,
+      "y": 17,
+      "width": 6,
+      "height": 6,
+      "fill": "#233145"
+    },
+    {
+      "id": "dot1",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 205,
+      "y": 17,
+      "width": 6,
+      "height": 6,
+      "fill": "#7f93ab"
+    },
+    {
+      "id": "dot2",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 217,
+      "y": 17,
+      "width": 6,
+      "height": 6,
+      "fill": "#47c2ff"
+    },
+    {
+      "id": "rule",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 16,
+      "y": 37,
+      "width": 208,
+      "height": 1,
+      "fill": "#233145"
+    },
+    {
+      "id": "time",
+      "type": "text",
+      "x": 123,
+      "y": 55,
+      "value": "{HH}:{MM}",
+      "size": 56,
+      "color": "#e9edf4",
+      "anchor": "top-center"
+    },
+    {
+      "id": "track",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 16,
+      "y": 119,
+      "width": 208,
+      "height": 5,
+      "fill": "#233145"
+    },
+    {
+      "id": "seconds",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 16,
+      "y": 119,
+      "width": 1,
+      "height": 5,
+      "fill": "#47c2ff",
+      "bind": {
+        "width": {
+          "source": "time.second",
+          "input": [
+            0,
+            59
+          ],
+          "output": [
+            0,
+            208
+          ]
+        }
+      }
+    },
+    {
+      "id": "day",
+      "type": "text",
+      "x": 16,
+      "y": 143,
+      "value": "{WD}",
+      "size": 16,
+      "color": "#47c2ff",
+      "anchor": "top-left"
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 225,
+      "y": 143,
+      "value": "{DD}.{MO}.{YYYY}",
+      "size": 16,
+      "color": "#e9edf4",
+      "anchor": "top-right"
+    },
+    {
+      "type": "image",
+      "id": "horizon",
+      "source": "images/horizon.png",
+      "x": 0,
+      "y": 172
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "vinyl-club",
+    "name": "Vinyl Club",
+    "author": "https://github.com/yagee",
+    "version": "1.0.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#171510"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "source": "images/scene.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 135,
+      "size": 56,
+      "value": "{HH}:{MM}",
+      "color": "#fff0cf",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "calendar",
+      "x": 121,
+      "y": 205,
+      "size": 16,
+      "value": "{WD}  {DD} {MON} {YYYY}",
+      "color": "#fbbc60",
+      "anchor": "top-center"
+    },
+    {
+      "id": "live",
+      "type": "animation",
+      "x": 68,
+      "y": 41,
+      "width": 41,
+      "height": 41,
+      "source": "animations/live",
+      "frames": 12,
+      "fps": 6,
+      "loop": true
+    }
+  ]
+}

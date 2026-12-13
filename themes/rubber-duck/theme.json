@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "rubber-duck",
+    "name": "Rubber Duck Debugging",
+    "author": "https://github.com/yagee",
+    "version": "1.0.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#101127"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "source": "images/scene.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 135,
+      "size": 56,
+      "value": "{HH}:{MM}",
+      "color": "#fff5dc",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "calendar",
+      "x": 121,
+      "y": 205,
+      "size": 16,
+      "value": "{WD}  {DD} {MON} {YYYY}",
+      "color": "#ffcc42",
+      "anchor": "top-center"
+    },
+    {
+      "id": "live",
+      "type": "animation",
+      "x": 23,
+      "y": 45,
+      "width": 96,
+      "height": 29,
+      "source": "animations/live",
+      "frames": 16,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "id": "duck",
+      "type": "animation",
+      "x": 157,
+      "y": 2,
+      "width": 59,
+      "height": 56,
+      "source": "animations/duck",
+      "frames": 16,
+      "fps": 2,
+      "loop": true
+    }
+  ]
+}

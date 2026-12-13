@@ -16,8 +16,8 @@
 #define FW_VERSION  "3.18.0"
 
 // Project / update references (shown in the web UI; used by the GitHub self-update)
-#define REPO_URL      "https://github.com/giovi321/smalltv-mod"
-#define REPO_OWNER    "giovi321"
+#define REPO_URL      "https://github.com/yagee/smalltv-mod"
+#define REPO_OWNER    "yagee"
 #define REPO_NAME     "smalltv-mod"
 // Release asset the GitHub self-updater pulls, and the short variant name shown
 // in the web UI. One app image per target, plus a second one for the two boards
@@ -52,7 +52,7 @@
   #define UPDATE_ASSET "smalltv-mod-firmware-lean.bin"
   #define FW_VARIANT   "esp8266-lean"
 #else
-  #define UPDATE_ASSET "smalltv-mod-firmware.bin"
+  #define UPDATE_ASSET "firmware.bin"
   #define FW_VARIANT   "esp8266"
 #endif
 #define GH_API_HOST   "api.github.com"
@@ -337,10 +337,10 @@
 // yourself from a fork: .github/scripts/fetch-quotes.mjs + quotes-config.json
 // are the example fetcher and symbol list, and the docs
 // (reference/data-sources) show an example scheduled workflow that pushes them
-// to a `data` branch — point REPO_OWNER/REPO_NAME at that fork. raw sends a
+// to a `data` branch — point GH_QUOTES_BASE at that fork. raw sends a
 // ~4 KB certificate record and does not negotiate MFLN, so this path uses a
 // larger TLS buffer.
-#define GH_QUOTES_BASE "https://raw.githubusercontent.com/" REPO_OWNER "/" REPO_NAME "/data/quotes/"
+#define GH_QUOTES_BASE "https://raw.githubusercontent.com/giovi321/smalltv-mod/data/quotes/"
 #define GH_QUOTES_RXBUF 5120
 #define CASH_GQL_HOST   "www.cash.ch"
 #define CASH_GQL_PATH   "/_/api/graphql/prod"

@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "snow-shell",
+    "name": "Snow Shell",
+    "author": "https://github.com/yagee",
+    "version": "1.0.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#0b1021"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "source": "images/scene.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 135,
+      "size": 56,
+      "value": "{HH}:{MM}",
+      "color": "#f1f7ff",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "calendar",
+      "x": 121,
+      "y": 205,
+      "size": 16,
+      "value": "{WD}  {DD} {MON} {YYYY}",
+      "color": "#76edc7",
+      "anchor": "top-center"
+    },
+    {
+      "id": "live",
+      "type": "animation",
+      "x": 35,
+      "y": 3,
+      "width": 170,
+      "height": 82,
+      "source": "animations/live",
+      "frames": 8,
+      "fps": 4,
+      "loop": true
+    }
+  ]
+}

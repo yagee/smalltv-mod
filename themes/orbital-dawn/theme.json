@@ -1,0 +1,106 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "orbital-dawn",
+    "name": "Orbital Dawn",
+    "author": "https://github.com/yagee",
+    "version": "1.0.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#070e20"
+  },
+  "layers": [
+    {
+      "id": "dawn",
+      "type": "image",
+      "source": "images/dawn.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "time",
+      "type": "text",
+      "x": 123,
+      "y": 115,
+      "size": 56,
+      "color": "#eef7ff",
+      "value": "{HH}:{MM}",
+      "anchor": "top-center"
+    },
+    {
+      "id": "track",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 23,
+      "y": 185,
+      "width": 194,
+      "height": 2,
+      "fill": "#34466b"
+    },
+    {
+      "id": "trail",
+      "type": "shape",
+      "shape": "rectangle",
+      "x": 23,
+      "y": 185,
+      "width": 1,
+      "height": 2,
+      "fill": "#ff9b69",
+      "bind": {
+        "width": {
+          "source": "time.second",
+          "input": [
+            0,
+            59
+          ],
+          "output": [
+            0,
+            194
+          ]
+        }
+      }
+    },
+    {
+      "id": "ship",
+      "type": "image",
+      "source": "images/ship.png",
+      "x": 14,
+      "y": 180,
+      "bind": {
+        "x": {
+          "source": "time.second",
+          "input": [
+            0,
+            59
+          ],
+          "output": [
+            14,
+            208
+          ]
+        }
+      }
+    },
+    {
+      "id": "day",
+      "type": "text",
+      "x": 17,
+      "y": 207,
+      "size": 16,
+      "color": "#ffb37b",
+      "value": "{WD}",
+      "anchor": "top-left"
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 225,
+      "y": 207,
+      "size": 16,
+      "color": "#9bdaff",
+      "value": "{DD}.{MO}.{YYYY}",
+      "anchor": "top-right"
+    }
+  ]
+}

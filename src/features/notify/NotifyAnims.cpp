@@ -4,6 +4,8 @@
 #include <string.h>
 #include <strings.h>   // strcasecmp
 #include "Gfx.h"
+#include "NotifyMarks.h"
+#include "NotifyAscii.h"
 
 // ---- shape predicates -----------------------------------------------------
 // Everything below is integer-only and squared-distance based: these run once
@@ -57,7 +59,7 @@ static inline bool inTri(int x, int y, int cx, int cy, int u, int g) {
 }
 
 // ---- procedural animations ------------------------------------------------
-// Each works on a 24x24 unit box. To add one: write the function, then add a row
+// Each works on a grid of square cells. To add one: write the function, then add a row
 // to notify_anim_table below and an id next to the others in NotifyAnims.h.
 
 // INFO — a steady badge with a halo that swells outward and restarts. Calm on
@@ -141,6 +143,215 @@ static uint16_t pxPulse(int x, int y, const NotifyPixelCtx& c) {
   return c.bg;
 }
 
+static uint16_t asciiPixel(int col, int row, int glyph, int light, const NotifyPixelCtx& c) {
+  // Horizontal strokes, plus signs and hashes give the sweep different densities.
+  static const uint8_t glyphs[][5] PROGMEM = {
+    {0x5, 0xF, 0x5, 0xF, 0x5},  // #
+    {0x2, 0x2, 0x7, 0x2, 0x2},  // +
+    {0x0, 0xF, 0x0, 0xF, 0x0},  // =
+    {0x1, 0x2, 0x2, 0x4, 0x8},  // /
+  };
+  if (col >= 4 || row >= 5) return c.bg;
+  if (!(pgm_read_byte(&glyphs[glyph][row]) & (8 >> col))) return c.bg;
+  return dim565(c.accent, light, 16);
+}
+
+// Fixed 96 px mark in a 176 px box. Only the thin outer ring changes.
+static uint16_t pxMark(int x, int y, const NotifyPixelCtx& c, const uint8_t mask[][12]) {
+  const int dx = x - c.w / 2, dy = y - c.h / 2;
+  const int phase = c.frame % 16;
+  const int radius = 56 + 2 * phase;
+  if (inRing(dx, dy, radius - 2, radius)) {
+    return dim565(c.accent, phase < 4 ? phase * 3 : 16 - phase, 16);
+  }
+  const int mx = dx + 48, my = dy + 48;
+  if (mx < 0 || mx >= 96 || my < 0 || my >= 96) return c.bg;
+  const uint8_t bits = pgm_read_byte(&mask[my][mx / 8]);
+  return (bits & (0x80 >> (mx % 8))) ? c.accent : c.bg;
+}
+
+static uint16_t pxCodex(int x, int y, const NotifyPixelCtx& c) {
+  return pxMark(x, y, c, codexMask);
+}
+
+static uint16_t pxOpenAI(int x, int y, const NotifyPixelCtx& c) {
+  return pxMark(x, y, c, openaiMask);
+}
+
+// A diagonal highlight moves through the 35x35 character grid.
+static uint16_t pxOpenAIAscii(int x, int y, const NotifyPixelCtx& c) {
+  const int col = x / 5, row = y / 5;
+  if (!(pgm_read_byte(&asciiMask[row][col / 8]) & (0x80 >> (col % 8)))) return c.bg;
+  const int age = (c.frame + 16 - (col + row) / 5) % 16;
+  const int glyph = age < 3 ? 0 : age < 6 ? 1 : (col + row) % 2 ? 2 : 3;
+  const int light = age < 3 ? 12 + age * 2 : max(8, 19 - age);
+  return asciiPixel(x % 5, y % 5, glyph, light, c);
+}
+
+// ASCII shutter. Each digit identifies a blade, dots are transparent.
+// One 4x5 character per 5x6 cell, with a bright sweep around the aperture.
+static const char apertureBlades[][34] PROGMEM = {
+  "..............44444..............",
+  "..........3.44444444444..........",
+  "........333.4444444444..5........",
+  "......33333.444444444.55555......",
+  ".....333333.44444444.5555555.....",
+  "....3333333.444444..555555555....",
+  "...33333333.44444..55555555555...",
+  "...33333333.4444.55555555555555..",
+  "..2.3333333.444...5555555555555..",
+  ".222..33333.4....................",
+  ".2222..3333...........6666666666.",
+  ".22222..333...........6666666666.",
+  ".2222222.3.............666666666.",
+  ".22222222...............66666666.",
+  ".222222222.............7.6666666.",
+  ".2222222222...........777..66666.",
+  ".2222222222...........7777..6666.",
+  "....................0.77777..666.",
+  "..1111111111111...000.7777777.6..",
+  "..11111111111111.0000.77777777...",
+  "...11111111111..00000.77777777...",
+  "....111111111..000000.7777777....",
+  ".....1111111.00000000.777777.....",
+  "......11111.000000000.77777......",
+  "........1..0000000000.777........",
+  "..........00000000000.7..........",
+  "..............00000..............",
+};
+
+static uint16_t pxAperture(int x, int y, const NotifyPixelCtx& c) {
+  // A stationary >_ prompt in the opening.
+  const int dx = x - c.w / 2, dy = y - c.h / 2;
+  if (abs(dx) < 22 && abs(dy) < 14) {
+    const bool chevron = abs(dy) <= 11 && abs(dx + 5 + abs(dy)) <= 3;
+    const bool cursor = dx >= 2 && dx <= 19 && dy >= 8 && dy <= 12;
+    return chevron || cursor ? c.accent : c.bg;
+  }
+
+  x /= c.u;
+  y /= c.u;
+  const int col = x % 5, row = y % 6;
+  if (col == 4 || row == 5) return c.bg;
+  const char blade = pgm_read_byte(&apertureBlades[y / 6][x / 5]);
+  if (blade == '.') return c.bg;
+
+  const int age = (c.frame + 16 - 2 * (blade - '0')) % 16;
+  const int glyph = age < 4 ? 0 : age < 8 ? 1 : (blade & 1) ? 2 : 3;
+  const int light = age < 2 ? 10 + age * 3 : max(7, 18 - age);
+  return asciiPixel(col, row, glyph, light, c);
+}
+
+// 5x7 glyphs, one row per byte. The first ten are the torus luminance ramp.
+static const uint8_t effectGlyphs[][7] PROGMEM = {
+  {0,0,0,0,0,0,0}, {0,0,0,0,0,6,6}, {0,4,4,0,4,4,0},
+  {0,0,9,22,0,0,0}, {0,0,31,0,31,0,0}, {0,4,4,31,4,4,0},
+  {4,4,4,4,4,0,4}, {0,21,14,31,14,21,0}, {10,10,31,10,31,10,10},
+  {4,15,20,14,5,30,4}, {14,17,23,21,23,16,14},
+  {14,17,19,21,25,17,14}, {4,12,4,4,4,4,14}, {1,2,2,4,8,8,16},
+  {2,4,8,16,8,4,2}, {8,4,2,1,2,4,8}
+};
+
+static uint16_t effectGlyph(int x, int y, int glyph, int light, const NotifyPixelCtx& c) {
+  if (x >= 5 || y >= 7 || !(pgm_read_byte(&effectGlyphs[glyph][y]) & (16 >> x))) return c.bg;
+  return dim565(c.accent, light, 16);
+}
+
+// Each of the 36x22 cells is one glyph index, not a bitmap. No depth buffer
+// on the device: the offline projection already resolved the visible surfaces.
+static uint16_t pxDonut(int x, int y, const NotifyPixelCtx& c) {
+  const int i = y / 8 * 36 + x / 6;
+  const uint8_t pair = pgm_read_byte(&donutCells[c.frame][i / 2]);
+  const int glyph = (pair >> (4 * (i % 2))) & 15;
+  return effectGlyph(x % 6, y % 8, glyph, 6 + glyph, c);
+}
+
+static uint16_t pxCube(int x, int y, const NotifyPixelCtx& c) {
+  const int i = y / 8 * 36 + x / 6;
+  const uint8_t group = pgm_read_byte(&cubeCells[c.frame][i / 4]);
+  const int level = (group >> (2 * (i % 4))) & 3;
+  return effectGlyph(x % 6, y % 8, level == 3 ? 10 : level == 2 ? 8 : level, 4 + 4 * level, c);
+}
+
+static uint16_t pxMatrix(int x, int y, const NotifyPixelCtx& c) {
+  const int dx = x - c.w / 2, dy = y - c.h / 2;
+  if (abs(dx) < 40 && abs(dy) < 30) {
+    const bool prompt = abs(dy) <= 16 && abs(dx + 5 + abs(dy)) <= 4;
+    const bool cursor = dx >= 4 && dx <= 29 && dy >= 11 && dy <= 17 && c.frame % 12 < 8;
+    return prompt || cursor ? c.accent : c.bg;
+  }
+
+  // A 240 px wrap lets each speed complete an integer number of passes.
+  const int col = x / 8;
+  const int head = (col * 73 + c.frame * (5 + 5 * (col % 3))) % 240;
+  const int age = (head + 240 - y) % 240;
+  if (age >= 120) return c.bg;
+  static const uint8_t symbols[] PROGMEM = {11,12,8,13,14,15,9,5,7,4};
+  const int slot = age / 10;
+  const int glyph = pgm_read_byte(&symbols[(col * 13 + slot + c.frame / 3) % 10]);
+  return effectGlyph(x % 8, 9 - age % 10, glyph, ((12 - slot) * (12 - slot) + 8) / 9, c);
+}
+
+// Approximate the polar angle in 768 units per turn, divisible by every
+// segment count. Fold into one octant, then reflect across the axes.
+static int polarAngle(int x, int y) {
+  const int ax = abs(x), ay = abs(y);
+  const int t = min(ax, ay) * 96 / max(1, max(ax, ay));
+  int angle = t + t * (96 - t) / 336;
+  if (ay > ax) angle = 192 - angle;
+  if (x < 0) angle = 384 - angle;
+  return y < 0 ? 768 - angle : angle;
+}
+
+static uint16_t pxReactor(int x, int y, const NotifyPixelCtx& c) {
+  const int dx = x - c.w / 2, dy = y - c.h / 2;
+  const int d = dx * dx + dy * dy;
+  const int pulse = abs((int)c.frame % 16 - 8);
+  const int core = 8 + pulse / 2;
+  if (d <= core * core) return dim565(c.accent, 8 + pulse, 16);
+  int span, speed;
+  if (d >= 19*19 && d <= 25*25) { span = 128; speed = 16; }
+  else if (d >= 36*36 && d <= 46*46) { span = 256; speed = -8; }
+  else if (d >= 57*57 && d <= 62*62) { span = 64; speed = 6; }
+  else if (d >= 77*77 && d <= 81*81) { span = 16; speed = -3; }
+  else return c.bg;
+  const int angle = polarAngle(dx, dy);
+  const int pos = (angle + 768 + speed * c.frame) % span;
+  if (pos >= span * 4 / 5) return c.bg;
+  const int sweep = (angle + 768 - c.frame * 24) % 768;
+  return dim565(c.accent, 16 - sweep / 64, 16);
+}
+
+static uint16_t pxBlackhole(int x, int y, const NotifyPixelCtx& c) {
+  const int dx = x - c.w / 2, dy = y - c.h / 2;
+  const int d = dx * dx + dy * dy;
+  uint32_t seed = (x + y * 241u) * 2654435761u;
+  seed = (seed ^ (seed >> 16)) * 2246822519u;
+  // Rotate into the disk plane. The far side curves up behind the shadow.
+  const int u = (dx * 249 - dy * 58) / 256;
+  const int v = (dx * 58 + dy * 249) / 256;
+  if (d >= 34*34 && d <= 36*36) {
+    const int phase = (polarAngle(dx, dy) + 24 * c.frame) % 768;
+    return dim565(c.accent, 16 - phase / 96, 16);
+  }
+  const int front = u*u + 30*v*v;
+  const int back = u*u + v*v;
+  const bool nearSide = v >= 0 && front >= 37*37 && front <= 105*105;
+  const bool farSide = v < 0 && back >= 37*37 && back <= 84*84;
+  if (nearSide || farSide) {
+    const int radius2 = nearSide ? front : back;
+    const int flow = (u + 128 + (nearSide ? 3 : -2) * c.frame + radius2 / 32) & 31;
+    const int grain = seed >> 27;
+    const int fade = radius2 / (nearSide ? 720 : 460);
+    const int wave = abs(flow - 16);
+    if (grain + wave / 2 < fade + (nearSide ? 9 : 19)) return c.bg;
+    const int light = 7 + u / 24 - fade + grain / 8 + wave / 2;
+    return dim565(c.accent, min(16, light), 16);
+  }
+  if (d > 40*40 && (seed >> 24) == 0) return dim565(c.accent, 3 + ((seed >> 16) & 3), 16);
+  return c.bg;
+}
+
 // ---- the registry ---------------------------------------------------------
 // Pixel rows point into the generated table; procedural rows carry a function.
 // The renderer reads both through the accessors below and never branches on kind
@@ -154,6 +365,15 @@ const NotifyAnimEntry notify_anim_table[NOTIFY_ANIM_ID_COUNT] = {
   {"warn",    nullptr,                            pxWarn,  24, 24, 4, 220},
   {"bang",    nullptr,                            pxBang,  24, 24, 4,  80},
   {"pulse",   nullptr,                            pxPulse, 24, 24, 8,  90},
+  {"codex",   nullptr,                            pxCodex, 176, 176, 16, 85},
+  {"aperture", nullptr,                           pxAperture, 165, 162, 16, 100},
+  {"openai", nullptr,                             pxOpenAI, 176, 176, 16, 85},
+  {"openai_ascii", nullptr,                       pxOpenAIAscii, 175, 175, 16, 100},
+  {"donut", nullptr,                              pxDonut, 216, 176, 32, 90},
+  {"ascii_cube", nullptr,                         pxCube, 216, 176, 32, 90},
+  {"blackhole", nullptr,                          pxBlackhole, 224, 176, 32, 90},
+  {"matrix", nullptr,                             pxMatrix, 224, 176, 48, 90},
+  {"reactor", nullptr,                            pxReactor, 176, 176, 32, 90},
 };
 
 uint8_t notifyAnimW(const NotifyAnimEntry& e) {

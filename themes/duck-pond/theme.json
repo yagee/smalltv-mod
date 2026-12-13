@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "duck-pond",
+    "name": "Duck Pond",
+    "author": "https://github.com/yagee",
+    "version": "1.0.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#071f28"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "source": "images/scene.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 135,
+      "size": 56,
+      "value": "{HH}:{MM}",
+      "color": "#fff5dc",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "calendar",
+      "x": 121,
+      "y": 205,
+      "size": 16,
+      "value": "{WD}  {DD} {MON} {YYYY}",
+      "color": "#ffcb61",
+      "anchor": "top-center"
+    },
+    {
+      "id": "live",
+      "type": "animation",
+      "x": 49,
+      "y": 51,
+      "width": 143,
+      "height": 48,
+      "source": "animations/live",
+      "frames": 16,
+      "fps": 4,
+      "loop": true
+    }
+  ]
+}
