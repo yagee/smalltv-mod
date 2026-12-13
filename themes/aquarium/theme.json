@@ -1,0 +1,91 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "aquarium",
+    "name": "Aquarium",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "clown",
+      "source": "animations/clown",
+      "x": 42,
+      "y": 24,
+      "width": 98,
+      "height": 48,
+      "frames": 40,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "sunny",
+      "source": "animations/sunny",
+      "x": 120,
+      "y": 72,
+      "width": 74,
+      "height": 38,
+      "frames": 40,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "left",
+      "source": "animations/left",
+      "x": 24,
+      "y": 24,
+      "width": 18,
+      "height": 88,
+      "frames": 40,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "right",
+      "source": "animations/right",
+      "x": 200,
+      "y": 24,
+      "width": 18,
+      "height": 88,
+      "frames": 40,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 155,
+      "size": 48,
+      "value": "{HH}:{MM}",
+      "color": "#f5ffff",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 211,
+      "size": 16,
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#56dfdc",
+      "anchor": "top-center"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "lava-lamp",
+    "name": "Lava Lamp",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "wax",
+      "source": "animations/wax",
+      "x": 19,
+      "y": 32,
+      "width": 81,
+      "height": 140,
+      "frames": 40,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "hours",
+      "x": 174,
+      "y": 36,
+      "size": 64,
+      "value": "{HH}",
+      "color": "#fff2cc",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "minutes",
+      "x": 174,
+      "y": 130,
+      "size": 64,
+      "value": "{MM}",
+      "color": "#ff8958",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "weekday",
+      "x": 171,
+      "y": 8,
+      "size": 16,
+      "value": "{WD}",
+      "color": "#ff779e",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 171,
+      "y": 205,
+      "size": 16,
+      "value": "{DD} {MON}",
+      "color": "#ffe2a6",
+      "anchor": "top-center"
+    }
+  ]
+}

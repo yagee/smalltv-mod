@@ -10,7 +10,7 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-[Browse 40 clocks](https://yagee.github.io/smalltv-mod/#themes) and download individual themes from the live lab. Ten clocks also offer [Eco variants](docs/eco/) with slower animation. The [v3.18.0-yagee release](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee) includes the original 13 clocks.
+[Browse 52 clocks](https://yagee.github.io/smalltv-mod/#themes) and download individual themes from the live lab. Ten clocks also offer [Eco variants](docs/eco/) with slower animation. The [v3.18.0-yagee release](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee) includes the original 13 clocks.
 
 For an offline snapshot, extract `smalltv-lab.zip` from a release and open `index.html`. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 

@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "ufo-abduction",
+    "name": "UFO Abduction",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "saucer",
+      "source": "animations/saucer",
+      "x": 80,
+      "y": 4,
+      "width": 102,
+      "height": 48,
+      "frames": 40,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "beam",
+      "source": "animations/beam",
+      "x": 90,
+      "y": 52,
+      "width": 80,
+      "height": 92,
+      "frames": 40,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 155,
+      "size": 48,
+      "value": "{HH}:{MM}",
+      "color": "#b0ffb3",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 211,
+      "size": 16,
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#ca93ff",
+      "anchor": "top-center"
+    }
+  ]
+}

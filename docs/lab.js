@@ -131,6 +131,16 @@ function clockFrame(layer,date,ms){
  const frame=floor(Math.max(0,ms)*layer.fps/1000);
  return start+(layer.loop?frame%frames:Math.min(frame,frames-1));
 }
+// Invert ThemeEngine::textRow's integer sampling so canvas never blends partial pixels.
+const fontGrids=new Map();
+function fontGrid(size){
+ if(!fontGrids.has(size)){
+  const cell=Math.ceil(size*6/8);
+  const edges=(length,count)=>Array.from({length:count+1},(_,i)=>Math.ceil(i*length/count));
+  fontGrids.set(size,{cell,cols:edges(cell,6),rows:edges(size,8)});
+ }
+ return fontGrids.get(size);
+}
 function drawClock(theme,date,ms){
  const ctx=context(theme.screen);
  const fields={
@@ -154,16 +164,18 @@ function drawClock(theme,date,ms){
    ctx.fillRect(x,y,value('width'),layer.height);
   }else if(layer.type==='text'){
    const text=layer.value.replace(/{(\w+)}/g,(_,key)=>fields[key]);
-   const scale=layer.size/8;
-   if(layer.anchor==='top-center')x-=3*scale*text.length;
-   if(layer.anchor==='top-right')x-=6*scale*text.length;
+   const {cell,cols,rows}=fontGrid(layer.size);
+   if(layer.anchor==='top-center')x-=floor(cell*text.length/2);
+   if(layer.anchor==='top-right')x-=cell*text.length;
    ctx.fillStyle=rgb565(layer.color);
    for(const ch of text){
     for(let i=0;i<5;i++){
      const bits=font5.charCodeAt((ch.charCodeAt(0)-32)*5+i);
-     for(let j=0;j<8;j++)if(bits&(1<<j))ctx.fillRect(x+i*scale,y+j*scale,scale,scale);
+     for(let j=0;j<8;j++)if(bits&(1<<j)){
+      ctx.fillRect(x+cols[i],y+rows[j],cols[i+1]-cols[i],rows[j+1]-rows[j]);
+     }
     }
-    x+=scale*6;
+    x+=cell;
    }
   }else{
    const index=layer.type==='animation'?clockFrame(layer,date,ms):0;

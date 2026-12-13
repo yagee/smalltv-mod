@@ -1,0 +1,111 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "moomin-house",
+    "name": "Moomin House",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "smoke",
+      "source": "animations/smoke",
+      "x": 76,
+      "y": 0,
+      "width": 48,
+      "height": 36,
+      "frames": 32,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "west",
+      "source": "animations/west",
+      "x": 0,
+      "y": 18,
+      "width": 26,
+      "height": 196,
+      "frames": 32,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "east",
+      "source": "animations/east",
+      "x": 98,
+      "y": 36,
+      "width": 26,
+      "height": 178,
+      "frames": 32,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "sky",
+      "source": "animations/sky",
+      "x": 38,
+      "y": 4,
+      "width": 30,
+      "height": 64,
+      "frames": 32,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "hours",
+      "x": 181,
+      "y": 39,
+      "size": 64,
+      "value": "{HH}",
+      "color": "#fff2cc",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "minutes",
+      "x": 181,
+      "y": 124,
+      "size": 64,
+      "value": "{MM}",
+      "color": "#fff2cc",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "day",
+      "x": 178,
+      "y": 11,
+      "size": 16,
+      "value": "{WD}",
+      "color": "#afdaff",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 178,
+      "y": 191,
+      "size": 16,
+      "value": "{DD} {MON}",
+      "color": "#afdaff",
+      "anchor": "top-center"
+    }
+  ]
+}

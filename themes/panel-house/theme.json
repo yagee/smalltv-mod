@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "panel-house",
+    "name": "Panel House",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "west",
+      "source": "animations/west",
+      "x": 46,
+      "y": 38,
+      "width": 60,
+      "height": 90,
+      "frames": 30,
+      "fps": 1,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "east",
+      "source": "animations/east",
+      "x": 126,
+      "y": 38,
+      "width": 84,
+      "height": 90,
+      "frames": 30,
+      "fps": 1,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 155,
+      "size": 48,
+      "value": "{HH}:{MM}",
+      "color": "#ffdb9a",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 211,
+      "size": 16,
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#a59bdc",
+      "anchor": "top-center"
+    }
+  ]
+}

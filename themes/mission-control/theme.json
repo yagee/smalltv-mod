@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "mission-control",
+    "name": "Retro Mission Control",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "beacon",
+      "source": "animations/beacon",
+      "x": 72,
+      "y": 8,
+      "width": 6,
+      "height": 6,
+      "frames": 24,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "steam",
+      "source": "animations/steam",
+      "x": 54,
+      "y": 108,
+      "width": 142,
+      "height": 22,
+      "frames": 24,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 152,
+      "size": 48,
+      "value": "{HH}:{MM}",
+      "color": "#ff8839",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 211,
+      "size": 16,
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#ffedc5",
+      "anchor": "top-center"
+    }
+  ]
+}

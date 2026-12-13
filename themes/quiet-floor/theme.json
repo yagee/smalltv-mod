@@ -1,0 +1,91 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "quiet-floor",
+    "name": "Quiet Floor",
+    "author": "https://github.com/yagee",
+    "version": "1.0.0"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#051923"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "office",
+      "source": "images/office.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "animation",
+      "id": "lift",
+      "source": "animations/lift",
+      "x": 102,
+      "y": 25,
+      "width": 36,
+      "height": 51,
+      "frames": 40,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "west",
+      "source": "animations/west",
+      "x": 31,
+      "y": 52,
+      "width": 22,
+      "height": 15,
+      "frames": 16,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "east",
+      "source": "animations/east",
+      "x": 187,
+      "y": 52,
+      "width": 22,
+      "height": 15,
+      "frames": 16,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "bin4",
+      "source": "animations/bin4",
+      "x": 145,
+      "y": 219,
+      "width": 34,
+      "height": 13,
+      "frames": 16,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 137,
+      "size": 56,
+      "color": "#cdfbfa",
+      "value": "{HH}:{MM}",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "calendar",
+      "x": 121,
+      "y": 196,
+      "size": 16,
+      "color": "#87cfda",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "anchor": "top-center"
+    }
+  ]
+}

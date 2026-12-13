@@ -1,0 +1,79 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "retro-tv",
+    "name": "Retro TV",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "signal",
+      "source": "animations/signal",
+      "x": 36,
+      "y": 86,
+      "width": 126,
+      "height": 12,
+      "frames": 30,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "tuning",
+      "source": "animations/tuning",
+      "x": 40,
+      "y": 166,
+      "width": 120,
+      "height": 6,
+      "frames": 30,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "pilot",
+      "source": "animations/pilot",
+      "x": 214,
+      "y": 172,
+      "width": 6,
+      "height": 4,
+      "frames": 30,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 101,
+      "y": 112,
+      "size": 32,
+      "value": "{HH}:{MM}",
+      "color": "#e1ffdc",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 99,
+      "y": 147,
+      "size": 12,
+      "value": "{WD} {DD} {MON}",
+      "color": "#9affc9",
+      "anchor": "top-center"
+    }
+  ]
+}

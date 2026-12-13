@@ -1,5 +1,14 @@
 # Changelog
 
+## [lab-2026.12.13.2](https://github.com/yagee/smalltv-mod/tree/lab-2026.12.13.2) — 2026-12-13
+
+- Added 12 animated clocks to the [interactive gallery](https://yagee.github.io/smalltv-mod/#themes), bringing the collection to 52 standard themes and 10 optional Eco variants.
+- Added Quiet Floor, Sky Radio, Aquarium, Lava Lamp, Christmas Tree, Moomin House, Santa Flight, UFO Abduction, Retro Mission Control, Hamster Powered, Retro TV and Panel House.
+- Included editable Spec 1 sources, installable packages, PNG and GIF previews, and performance measurements for all 12 clocks.
+- Fixed fractional pixel edges in the lab so the small date on Retro TV matches the device renderer.
+
+Device firmware stays at [v3.18.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee).
+
 ## [lab-2026.12.13](https://github.com/yagee/smalltv-mod/tree/lab-2026.12.13) — 2026-12-13
 
 - Added 27 clocks, bringing the [interactive gallery](https://yagee.github.io/smalltv-mod/#themes) to 40 standard themes. Ten of them also have optional slower Eco packages.

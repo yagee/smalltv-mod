@@ -1,0 +1,79 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "sky-radio",
+    "name": "Sky Radio",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#100e27"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "roof",
+      "x": 0,
+      "y": 0,
+      "source": "images/rooftop.png"
+    },
+    {
+      "type": "animation",
+      "id": "eyes",
+      "source": "animations/eyes",
+      "x": 74,
+      "y": 62,
+      "width": 56,
+      "height": 22,
+      "frames": 24,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "wind",
+      "source": "animations/wind",
+      "x": 156,
+      "y": 48,
+      "width": 74,
+      "height": 84,
+      "frames": 12,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "melody",
+      "source": "animations/melody",
+      "x": 188,
+      "y": 6,
+      "width": 42,
+      "height": 42,
+      "frames": 12,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 155,
+      "size": 48,
+      "value": "{HH}:{MM}",
+      "color": "#fff0de",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 211,
+      "size": 16,
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#ff99b9",
+      "anchor": "top-center"
+    }
+  ]
+}

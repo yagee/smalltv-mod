@@ -1,0 +1,67 @@
+{
+  "spec": 1,
+  "theme": {
+    "id": "hamster-powered",
+    "name": "Hamster Powered",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#060e24"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "scene",
+      "x": 0,
+      "y": 0,
+      "source": "images/scene.png"
+    },
+    {
+      "type": "animation",
+      "id": "wheel",
+      "source": "animations/wheel",
+      "x": 14,
+      "y": 12,
+      "width": 114,
+      "height": 114,
+      "frames": 32,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "power",
+      "source": "animations/power",
+      "x": 160,
+      "y": 12,
+      "width": 48,
+      "height": 84,
+      "frames": 32,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "clock",
+      "x": 123,
+      "y": 155,
+      "size": 48,
+      "value": "{HH}:{MM}",
+      "color": "#ffdb76",
+      "anchor": "top-center"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 211,
+      "size": 16,
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#7de7cd",
+      "anchor": "top-center"
+    }
+  ]
+}
