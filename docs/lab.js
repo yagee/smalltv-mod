@@ -1,6 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const floor = Math.floor;
+if($('analytics')&&location.origin==='https://yagee.github.io'&&!document.body.hasAttribute('data-offline')){
+ document.head.append(document.importNode($('analytics').content,true));
+}
 /* The 5x8 bitmap font in stheme.py is the classic font of the Adafruit GFX
 Library (glcdfont.c, https://github.com/adafruit/Adafruit-GFX-Library), the
 same font the firmware draws through GFX Library for Arduino. It was copied

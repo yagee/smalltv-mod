@@ -1,5 +1,9 @@
 # Changelog
 
+## Lab · Hosted analytics — 2026-12-14
+
+- Added Umami analytics to the [public lab](https://yagee.github.io/smalltv-mod/). Local previews and the offline lab skip the analytics script.
+
 ## Lab · Eight new clocks and direct downloads — 2026-12-14
 
 - Added eight Spec 2 clocks to the [gallery](https://yagee.github.io/smalltv-mod/#themes), bringing the collection to 60 standard themes and 10 Eco variants.
