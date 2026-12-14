@@ -1,0 +1,62 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "twin-dusk",
+    "name": "Twin Dusk",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#050910"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "panel0",
+      "x": 0,
+      "y": 0,
+      "source": "images/panel0.png"
+    },
+    {
+      "type": "image",
+      "id": "panel1",
+      "x": 0,
+      "y": 117,
+      "source": "images/panel1.png"
+    },
+    {
+      "type": "animation",
+      "id": "courier",
+      "x": 0,
+      "y": 100,
+      "source": "animations/courier",
+      "width": 240,
+      "height": 17,
+      "frames": 48,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 19,
+      "size": 56,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#fff2c9"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 77,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON}",
+      "color": "#ffba83"
+    }
+  ]
+}

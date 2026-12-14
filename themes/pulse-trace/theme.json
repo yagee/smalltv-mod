@@ -1,0 +1,185 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "pulse-trace",
+    "name": "Pulse Trace",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#050910"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "panel0",
+      "x": 0,
+      "y": 0,
+      "source": "images/panel0.png"
+    },
+    {
+      "type": "image",
+      "id": "panel1",
+      "x": 0,
+      "y": 164,
+      "source": "images/panel1.png"
+    },
+    {
+      "type": "image",
+      "id": "panel2",
+      "x": 0,
+      "y": 221,
+      "source": "images/panel2.png"
+    },
+    {
+      "type": "image",
+      "id": "panel3",
+      "x": 0,
+      "y": 202,
+      "source": "images/panel3.png"
+    },
+    {
+      "type": "image",
+      "id": "panel4",
+      "x": 132,
+      "y": 202,
+      "source": "images/panel4.png"
+    },
+    {
+      "type": "image",
+      "id": "panel5",
+      "x": 0,
+      "y": 150,
+      "source": "images/panel5.png"
+    },
+    {
+      "type": "image",
+      "id": "panel6",
+      "x": 70,
+      "y": 150,
+      "source": "images/panel6.png"
+    },
+    {
+      "type": "image",
+      "id": "panel7",
+      "x": 190,
+      "y": 150,
+      "source": "images/panel7.png"
+    },
+    {
+      "type": "image",
+      "id": "panel8",
+      "x": 0,
+      "y": 101,
+      "source": "images/panel8.png"
+    },
+    {
+      "type": "image",
+      "id": "panel9",
+      "x": 65,
+      "y": 101,
+      "source": "images/panel9.png"
+    },
+    {
+      "type": "image",
+      "id": "panel10",
+      "x": 185,
+      "y": 101,
+      "source": "images/panel10.png"
+    },
+    {
+      "type": "animation",
+      "id": "trace0",
+      "x": 52,
+      "y": 101,
+      "source": "animations/trace0",
+      "width": 13,
+      "height": 23,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "trace1",
+      "x": 172,
+      "y": 101,
+      "source": "animations/trace1",
+      "width": 13,
+      "height": 23,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "trace2",
+      "x": 0,
+      "y": 124,
+      "source": "animations/trace2",
+      "width": 240,
+      "height": 26,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "trace3",
+      "x": 59,
+      "y": 150,
+      "source": "animations/trace3",
+      "width": 11,
+      "height": 14,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "trace4",
+      "x": 179,
+      "y": 150,
+      "source": "animations/trace4",
+      "width": 11,
+      "height": 14,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "heart",
+      "x": 109,
+      "y": 202,
+      "source": "animations/heart",
+      "width": 23,
+      "height": 19,
+      "frames": 16,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 12,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON} {YYYY}",
+      "color": "#54eeba"
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 36,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#b6ffdc"
+    }
+  ]
+}

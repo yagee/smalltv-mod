@@ -137,7 +137,8 @@ def build_themes(site, scratch):
         subprocess.run([sys.executable, SKILL, 'validate', package], check=True)
         animations = [l for l in m['layers'] if l['type'] == 'animation']
         seconds, fps = (60, 1) if not animations else (8, max(l['fps'] for l in animations))
-        preview_time = '2026-09-23T23:58:30'
+        hands = any(l.get('shape') == 'hand' for l in m['layers'])
+        preview_time = '2026-09-23T10:09:38' if hands else '2026-09-23T23:58:30'
         if any('group' in layer.get('bind', {}).get('frame', {}) for layer in animations):
             # Include a minute change so one-shot page flips appear in the GIF.
             preview_time = '2026-09-23T23:58:59'
@@ -154,7 +155,7 @@ def build_themes(site, scratch):
         sprites = clock_sheet(folder, m['layers'], site/'sprites'/(slug+'.png'))
         catalog.append(dict(id=slug, name=theme['name'], version=theme['version'],
                             profile=stats, eco=eco, before={k:before[k] for k in ('pixels','kib','size')},
-                            spec=m['spec'], size=package.stat().st_size, animated=bool(animations),
+                            spec=m['spec'], size=package.stat().st_size, animated=bool(animations) or hands,
                             background=m['display']['background'], layers=m['layers'], sprites=sprites))
     if not catalog:
         raise ValueError('No themes found')
@@ -201,6 +202,11 @@ def main():
         (site / 'index.html').write_text(html.replace('<body>', '<body data-offline>'))
         archive(stage / 'smalltv-lab.zip', (p for p in site.rglob('*') if p.is_file()), site,
                 extra=[stage / 'firmware.bin'])
+        # Keep the hosted archives outside the offline tree to avoid nesting ZIPs.
+        downloads = Path('docs/downloads')
+        downloads.mkdir(exist_ok=True)
+        for name in ('themes.zip', 'smalltv-lab.zip'):
+            shutil.copyfile(stage / name, downloads / name)
         Path('dist').mkdir(exist_ok=True)
         for name in ('clock-profile.csv','clock-profile.json'):
             shutil.copyfile(stage/name, Path('dist')/name)

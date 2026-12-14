@@ -112,12 +112,15 @@ function loadClock(theme,priority='auto'){
   theme.screen.title='Preview unavailable. Select to retry.';
  });
 }
-// Clock manifests currently use linear mappings from these three RTC fields.
+// Map the local clock fields used by the gallery manifests.
 function clockValue(binding,date){
  const [a,b]=binding.input,[lo,hi]=binding.output;
- const source={'time.hour':date.getHours(),'time.minute':date.getMinutes(),'time.second':date.getSeconds()};
- const t=Math.max(0,Math.min(1,(source[binding.source]-a)/(b-a)));
- return Math.round(lo+t*(hi-lo));
+ const h=date.getHours(),m=date.getMinutes(),s=date.getSeconds();
+ const source={'time.hour':h,'time.minute':m,'time.second':s,'time.secondOfDay':3600*h+60*m+s};
+ // Multiply first so half-degree positions round as in resolveNumericBinding.
+ const v=Math.max(Math.min(a,b),Math.min(Math.max(a,b),source[binding.source]));
+ const result=lo+(v-a)*(hi-lo)/(b-a);
+ return Math.sign(result)*Math.round(Math.abs(result));
 }
 function clockFrame(layer,date,ms){
  const binding=layer.bind?.frame;
@@ -146,6 +149,29 @@ function fontGrid(size){
  }
  return fontGrids.get(size);
 }
+// Match ThemeEngine's fixed-point direction and round-capped linePixel test.
+function handSin(degrees){
+ const a=((degrees%360)+360)%360;
+ const t=(a%180)*16,k=t*(2880-t);
+ return (a<180?1:-1)*Math.round(4*k*16384/(10368000-k));
+}
+function drawHand(ctx,layer,x,y,angle){
+ const sx=handSin(angle),sy=-handSin(angle+90);
+ const offset=(v,n)=>Math.sign(v)*Math.round(Math.abs(v)*n/16384);
+ const x0=x-offset(sx,layer.tail||0),y0=y-offset(sy,layer.tail||0);
+ const x1=x+offset(sx,layer.length),y1=y+offset(sy,layer.length);
+ const dx=x1-x0,dy=y1-y0,len=dx*dx+dy*dy;
+ const sw=layer.strokeWidth||1,r=Math.ceil(sw/2),limit=sw*sw;
+ const left=Math.max(0,Math.min(x0,x1)-r),right=Math.min(239,Math.max(x0,x1)+r);
+ const top=Math.max(0,Math.min(y0,y1)-r),bottom=Math.min(239,Math.max(y0,y1)+r);
+ ctx.fillStyle=rgb565(layer.stroke);
+ for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+  const u=i-x0,v=j-y0,dot=u*dx+v*dy,cross=u*dy-v*dx;
+  const hit=dot<=0?4*(u*u+v*v)<=limit:
+   dot>=len?4*((i-x1)**2+(j-y1)**2)<=limit:4*cross*cross<=limit*len;
+  if(hit)ctx.fillRect(i,j,1,1);
+ }
+}
 function drawClock(theme,date,ms){
  const ctx=context(theme.screen);
  const fields={
@@ -164,7 +190,9 @@ function drawClock(theme,date,ms){
   };
   let x=value('x');
   const y=layer.y;
-  if(layer.type==='shape'){
+  if(layer.shape==='hand'){
+   drawHand(ctx,layer,x,y,value('angle'));
+  }else if(layer.type==='shape'){
    ctx.fillStyle=rgb565(layer.fill);
    ctx.fillRect(x,y,value('width'),layer.height);
   }else if(layer.type==='text'){
@@ -420,7 +448,7 @@ function filterClocks(mode){
  for(const button of $('filters').children)button.setAttribute('aria-pressed',button.dataset.filter===mode);
  for(const t of catalog){
   t.card.hidden=!(mode==='all'||mode==='animated'&&t.animated||mode==='studio'&&t.spec===1||
-    mode==='minute'&&t.layers.some(l=>l.bind?.width||l.bind?.x));
+    mode==='minute'&&t.layers.some(l=>l.bind?.width||l.bind?.x?.source==='time.second'));
  }
  $('count').textContent=catalog.filter(t=>!t.card.hidden).length;
 }

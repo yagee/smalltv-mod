@@ -10,9 +10,9 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-[Browse 52 clocks](https://yagee.github.io/smalltv-mod/#themes) and download individual themes from the live lab. Ten clocks also offer [Eco variants](docs/eco/) with slower animation. The [v3.18.1-yagee release](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.1-yagee) includes all 52 standard clocks in `themes.zip` and the Eco variants in the offline lab.
+[Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Ten clocks also have [Eco variants](docs/eco/) with slower animation.
 
-For an offline snapshot, extract `smalltv-lab.zip` from a release and open `index.html`. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
+[Download the offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip) for the complete gallery, all standard and Eco packages, and the ESP8266 firmware. Extract the archive and open `index.html`. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 
 - **Firmware** — `firmware.bin` targets the standard ESP8266 SmallTV. Check the board before installing. Other SmallTV variants need different images.
 - **Clock faces** — choose an individual [.stheme package](docs/themes/) or extract `themes.zip`. In the device UI, select **Display → Theme clocks → Install .stheme → Use theme**. Choose your timezone under **Clock & night mode**. Install only the themes you want within the available filesystem space.
@@ -80,9 +80,13 @@ The analyzer writes `dist/clock-profile.csv` and `dist/clock-profile.json`. It r
 
 The packer cuts opaque animation windows out of the backdrop and separates moving regions when beneficial. Editable sources remain in `themes/`. A mismatch at any rendered frame in the replay stops packaging. A candidate is only used when it reduces package traffic without increasing the other measured work or package size. The lab-only command refreshes `docs/`, `dist/preview-lab.zip`, `dist/preview-themes.zip` and `dist/preview-eco.zip` while preserving the four release files.
 
-## Publish manually
+## Publish lab updates
 
-1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/` and `docs/eco/` together. The original Astro documentation remains in `docs/src/`.
+For themes and gallery changes, run `python tools/package_release.py --lab-only` in the release environment. Check the preview and both ZIPs in `docs/downloads/`. Add a dated entry to `CHANGELOG.md` and commit the sources and refreshed `docs/` files together. Pushing `main` publishes the gallery and downloads through GitHub Pages. Reserve Git tags and GitHub Releases for firmware updates.
+
+## Publish firmware manually
+
+1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/`, `docs/eco/` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
 2. Configure **Settings → Pages → Deploy from a branch → main → /docs**. The two inherited workflows are manual only. The local release process needs no custom GitHub Actions workflow.
 3. Create a public stable release in **yagee/smalltv-mod** with the tag printed by the script. Mark it as latest. Attach all four files from `dist/` under their exact names.
 

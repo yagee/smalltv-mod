@@ -73,6 +73,8 @@ article,.panel,.effect,form,.monitor,details,dialog,#request{background:var(--su
 .caption strong{font-size:15px}
 .caption a{padding:7px;border:1px solid var(--line);border-radius:7px}
 details,.panel,.workbench,#request,#gallery,#reference{margin:26px 0}
+.lab-downloads{margin-top:16px}
+[data-offline] .lab-downloads{display:none}
 .clock-guides{margin:18px 0}
 .clock-guides details{margin:0;padding:12px 16px}
 .clock-guides details:first-child{border-radius:14px 14px 0 0}

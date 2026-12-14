@@ -1,0 +1,109 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "astro-unit",
+    "name": "Astro Unit",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#0a141c"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "panel0",
+      "source": "images/panel0.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "image",
+      "id": "panel1",
+      "source": "images/panel1.png",
+      "x": 0,
+      "y": 56
+    },
+    {
+      "type": "image",
+      "id": "panel2",
+      "source": "images/panel2.png",
+      "x": 0,
+      "y": 198
+    },
+    {
+      "type": "image",
+      "id": "panel3",
+      "source": "images/panel3.png",
+      "x": 0,
+      "y": 184
+    },
+    {
+      "type": "image",
+      "id": "panel4",
+      "source": "images/panel4.png",
+      "x": 156,
+      "y": 184
+    },
+    {
+      "type": "image",
+      "id": "panel5",
+      "source": "images/panel5.png",
+      "x": 0,
+      "y": 10
+    },
+    {
+      "type": "image",
+      "id": "panel6",
+      "source": "images/panel6.png",
+      "x": 172,
+      "y": 10
+    },
+    {
+      "type": "animation",
+      "id": "optic",
+      "x": 66,
+      "y": 10,
+      "source": "animations/optic",
+      "width": 106,
+      "height": 46,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "status",
+      "x": 90,
+      "y": 184,
+      "source": "animations/status",
+      "width": 66,
+      "height": 14,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 87,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#edfaff"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 137,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON}",
+      "color": "#5de8ff"
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "rive-gauche",
+    "name": "Rive Gauche",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#151719"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "dial",
+      "x": 0,
+      "y": 0,
+      "source": "images/dial.png"
+    },
+    {
+      "type": "text",
+      "id": "day",
+      "x": 121,
+      "y": 148,
+      "anchor": "top-center",
+      "value": "{DD}",
+      "size": 16,
+      "color": "#171724"
+    },
+    {
+      "type": "shape",
+      "id": "hour-am0",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 46,
+      "tail": 0,
+      "stroke": "#081937",
+      "strokeWidth": 3,
+      "angle": 305,
+      "bind": {
+        "angle": {
+          "source": "time.secondOfDay",
+          "input": [
+            0,
+            43200
+          ],
+          "output": [
+            0,
+            360
+          ]
+        },
+        "x": {
+          "source": "time.hour",
+          "input": [
+            11,
+            12
+          ],
+          "output": [
+            120,
+            479
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "hour-am1",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 39,
+      "tail": 0,
+      "stroke": "#081937",
+      "strokeWidth": 7,
+      "angle": 305,
+      "bind": {
+        "angle": {
+          "source": "time.secondOfDay",
+          "input": [
+            0,
+            43200
+          ],
+          "output": [
+            0,
+            360
+          ]
+        },
+        "x": {
+          "source": "time.hour",
+          "input": [
+            11,
+            12
+          ],
+          "output": [
+            120,
+            479
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "hour-am2",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 38,
+      "tail": 0,
+      "stroke": "#2458a4",
+      "strokeWidth": 3,
+      "angle": 305,
+      "bind": {
+        "angle": {
+          "source": "time.secondOfDay",
+          "input": [
+            0,
+            43200
+          ],
+          "output": [
+            0,
+            360
+          ]
+        },
+        "x": {
+          "source": "time.hour",
+          "input": [
+            11,
+            12
+          ],
+          "output": [
+            120,
+            479
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "hour-pm0",
+      "shape": "hand",
+      "x": -240,
+      "y": 120,
+      "length": 46,
+      "tail": 0,
+      "stroke": "#081937",
+      "strokeWidth": 3,
+      "angle": 305,
+      "bind": {
+        "angle": {
+          "source": "time.secondOfDay",
+          "input": [
+            43200,
+            86400
+          ],
+          "output": [
+            0,
+            360
+          ]
+        },
+        "x": {
+          "source": "time.hour",
+          "input": [
+            11,
+            12
+          ],
+          "output": [
+            -240,
+            120
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "hour-pm1",
+      "shape": "hand",
+      "x": -240,
+      "y": 120,
+      "length": 39,
+      "tail": 0,
+      "stroke": "#081937",
+      "strokeWidth": 7,
+      "angle": 305,
+      "bind": {
+        "angle": {
+          "source": "time.secondOfDay",
+          "input": [
+            43200,
+            86400
+          ],
+          "output": [
+            0,
+            360
+          ]
+        },
+        "x": {
+          "source": "time.hour",
+          "input": [
+            11,
+            12
+          ],
+          "output": [
+            -240,
+            120
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "hour-pm2",
+      "shape": "hand",
+      "x": -240,
+      "y": 120,
+      "length": 38,
+      "tail": 0,
+      "stroke": "#2458a4",
+      "strokeWidth": 3,
+      "angle": 305,
+      "bind": {
+        "angle": {
+          "source": "time.secondOfDay",
+          "input": [
+            43200,
+            86400
+          ],
+          "output": [
+            0,
+            360
+          ]
+        },
+        "x": {
+          "source": "time.hour",
+          "input": [
+            11,
+            12
+          ],
+          "output": [
+            -240,
+            120
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "minute0",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 65,
+      "tail": 0,
+      "stroke": "#081937",
+      "strokeWidth": 2,
+      "angle": 60,
+      "bind": {
+        "angle": {
+          "source": "time.minute",
+          "input": [
+            0,
+            60
+          ],
+          "output": [
+            0,
+            360
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "minute1",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 56,
+      "tail": 0,
+      "stroke": "#081937",
+      "strokeWidth": 5,
+      "angle": 60,
+      "bind": {
+        "angle": {
+          "source": "time.minute",
+          "input": [
+            0,
+            60
+          ],
+          "output": [
+            0,
+            360
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "minute2",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 55,
+      "tail": 0,
+      "stroke": "#2854a1",
+      "strokeWidth": 2,
+      "angle": 60,
+      "bind": {
+        "angle": {
+          "source": "time.minute",
+          "input": [
+            0,
+            60
+          ],
+          "output": [
+            0,
+            360
+          ]
+        }
+      }
+    },
+    {
+      "type": "shape",
+      "id": "second",
+      "shape": "hand",
+      "x": 120,
+      "y": 120,
+      "length": 67,
+      "tail": 15,
+      "stroke": "#93401b",
+      "strokeWidth": 1,
+      "angle": 216,
+      "bind": {
+        "angle": {
+          "source": "time.second",
+          "input": [
+            0,
+            60
+          ],
+          "output": [
+            0,
+            360
+          ]
+        }
+      }
+    },
+    {
+      "type": "image",
+      "id": "pivot",
+      "x": 113,
+      "y": 113,
+      "source": "images/pivot.png"
+    }
+  ]
+}

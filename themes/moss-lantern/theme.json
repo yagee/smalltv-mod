@@ -1,0 +1,147 @@
+{
+  "spec": 2,
+  "theme": {
+    "id": "moss-lantern",
+    "name": "Moss Lantern",
+    "version": "1.0.0",
+    "author": "https://github.com/yagee"
+  },
+  "display": {
+    "width": 240,
+    "height": 240,
+    "background": "#0a141c"
+  },
+  "layers": [
+    {
+      "type": "image",
+      "id": "panel0",
+      "source": "images/panel0.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "image",
+      "id": "panel1",
+      "source": "images/panel1.png",
+      "x": 0,
+      "y": 180
+    },
+    {
+      "type": "image",
+      "id": "panel2",
+      "source": "images/panel2.png",
+      "x": 0,
+      "y": 236
+    },
+    {
+      "type": "image",
+      "id": "panel3",
+      "source": "images/panel3.png",
+      "x": 0,
+      "y": 212
+    },
+    {
+      "type": "image",
+      "id": "panel4",
+      "source": "images/panel4.png",
+      "x": 180,
+      "y": 212
+    },
+    {
+      "type": "image",
+      "id": "panel5",
+      "source": "images/panel5.png",
+      "x": 36,
+      "y": 96
+    },
+    {
+      "type": "image",
+      "id": "panel6",
+      "source": "images/panel6.png",
+      "x": 36,
+      "y": 168
+    },
+    {
+      "type": "image",
+      "id": "panel7",
+      "source": "images/panel7.png",
+      "x": 36,
+      "y": 154
+    },
+    {
+      "type": "image",
+      "id": "panel8",
+      "source": "images/panel8.png",
+      "x": 130,
+      "y": 154
+    },
+    {
+      "type": "animation",
+      "id": "rainL",
+      "x": 0,
+      "y": 96,
+      "source": "animations/rainL",
+      "width": 36,
+      "height": 84,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "rainR",
+      "x": 198,
+      "y": 96,
+      "source": "animations/rainR",
+      "width": 42,
+      "height": 84,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "blink",
+      "x": 94,
+      "y": 154,
+      "source": "animations/blink",
+      "width": 36,
+      "height": 14,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "animation",
+      "id": "ripples",
+      "x": 154,
+      "y": 212,
+      "source": "animations/ripples",
+      "width": 26,
+      "height": 24,
+      "frames": 20,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "type": "text",
+      "id": "time",
+      "x": 123,
+      "y": 12,
+      "size": 48,
+      "anchor": "top-center",
+      "value": "{HH}:{MM}",
+      "color": "#fff0be"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "x": 121,
+      "y": 62,
+      "size": 16,
+      "anchor": "top-center",
+      "value": "{WD} {DD} {MON}",
+      "color": "#a6e6c1"
+    }
+  ]
+}

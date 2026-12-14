@@ -1,6 +1,15 @@
 # Changelog
 
-## [lab-2026.12.14](https://github.com/yagee/smalltv-mod/releases/tag/lab-2026.12.14) — 2026-12-14
+## Lab · Eight new clocks and direct downloads — 2026-12-14
+
+- Added eight Spec 2 clocks to the [gallery](https://yagee.github.io/smalltv-mod/#themes), bringing the collection to 60 standard themes and 10 Eco variants.
+- Added the first two analog faces, Rive Gauche and Rive Emerald, with Roman numerals, three moving hands and a date window. The lab now renders hands using the firmware's angle and pixel rounding rules.
+- Added Twin Dusk, Pulse Trace, Moss Lantern, Cocoa Poodle, Astro Unit and Quartz 84. Pulse Trace is a decorative animation with no sensor data.
+- Added direct downloads for [all standard themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) and the [offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip). Gallery updates now ship through Pages. GitHub Releases remain dedicated to firmware.
+
+Device firmware stays at [v3.18.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.1-yagee).
+
+## [Lab · Animation Studio and API defaults](https://github.com/yagee/smalltv-mod/commit/dea120ded5081d93af52816a9c1eea9173544f09) — 2026-12-14
 
 - Added all six built-in animations to [Animation Studio](https://yagee.github.io/smalltv-mod/#animations). Browse 15 animations in two groups, Yagee Edition and Built-in. Previews use the firmware's frame timing, palettes and sizing for one or two lines of text.
 - Updated the [API builder](https://yagee.github.io/smalltv-mod/#api) to start with the `info` preset and its default color. Enable **Custom color** to start with Matrix green (`#00FF41`). JSON and cURL omit unset colors and empty title, label and duration fields.
@@ -14,7 +23,7 @@ Device firmware stays at [v3.18.1-yagee](https://github.com/yagee/smalltv-mod/re
 - Paused the timer during notifications and other carousel modes. Each switch loads one clock at a time, skips packages that fail to load and leaves the saved settings untouched.
 - Added setup instructions to the [interactive lab](https://yagee.github.io/smalltv-mod/#themes). The release includes 52 standard clocks and 10 optional Eco variants in the offline lab.
 
-## [lab-2026.12.13.2](https://github.com/yagee/smalltv-mod/tree/lab-2026.12.13.2) — 2026-12-13
+## [Lab · Twelve animated clocks](https://github.com/yagee/smalltv-mod/commit/ff4d557cab30102e809f012e67f23898a4093c6f) — 2026-12-13
 
 - Added 12 animated clocks to the [interactive gallery](https://yagee.github.io/smalltv-mod/#themes), bringing the collection to 52 standard themes and 10 optional Eco variants.
 - Added Quiet Floor, Sky Radio, Aquarium, Lava Lamp, Christmas Tree, Moomin House, Santa Flight, UFO Abduction, Retro Mission Control, Hamster Powered, Retro TV and Panel House.
@@ -23,7 +32,7 @@ Device firmware stays at [v3.18.1-yagee](https://github.com/yagee/smalltv-mod/re
 
 Device firmware stays at [v3.18.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.18.0-yagee).
 
-## [lab-2026.12.13](https://github.com/yagee/smalltv-mod/tree/lab-2026.12.13) — 2026-12-13
+## [Lab · Clock gallery and performance tools](https://github.com/yagee/smalltv-mod/commit/d1b1d30736e98dee95f245d17cad1b8b41bc744e) — 2026-12-13
 
 - Added 27 clocks, bringing the [interactive gallery](https://yagee.github.io/smalltv-mod/#themes) to 40 standard themes. Ten of them also have optional slower Eco packages.
 - Added a Performance view with a redraw heatmap and adjustable scanout simulation. Fixed a dialog closing when Performance was switched off.
