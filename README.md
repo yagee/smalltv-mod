@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.18.0](https://github.com/giovi321/smalltv-mod/tree/v3.18.0).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.19.1](https://github.com/giovi321/smalltv-mod/tree/v3.19.1).
 
 [Interactive lab](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -37,6 +37,8 @@ Starting with **v3.18.1-yagee**, the device can cycle through selected clocks. R
 The timer pauses during notifications and other carousel modes. For example, with 30 seconds per clock and a 10-second carousel slot, each clock appears for about three visits. The device keeps one package open at a time and skips clocks that fail to load. It saves the list and interval, so changing clocks requires no flash writes.
 
 To remove a clock from rotation, uncheck it and save. To switch back to one clock, turn rotation off, save and choose **Use theme**.
+
+For themes that request your location, select the installed theme and review the listed hosts before enabling location sharing. Permission applies only to that theme, including during rotation. Reinstalling a theme clears its permission.
 
 ## Build a local release
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Updated the firmware base to [smalltv-mod v3.19.1](https://github.com/giovi321/smalltv-mod/releases/tag/v3.19.1). On ESP8266, Yahoo tickers can reconnect after a restart and theme data requests handle responses that arrive in separate chunks.
+- Theme checks now ask you to retry when memory is low. Themes can request the device location for data sources. During clock rotation, each theme uses its own permission for the listed hosts.
+
 ## Lab · Hosted analytics — 2026-12-14
 
 - Added Umami analytics to the [public lab](https://yagee.github.io/smalltv-mod/). Local previews and the offline lab skip the analytics script.
