@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [v3.19.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.19.1-yagee) — 2026-12-18
 
 - Updated the firmware base to [smalltv-mod v3.19.1](https://github.com/giovi321/smalltv-mod/releases/tag/v3.19.1). On ESP8266, Yahoo tickers can reconnect after a restart and theme data requests handle responses that arrive in separate chunks.
 - Theme checks now ask you to retry when memory is low. Themes can request the device location for data sources. During clock rotation, each theme uses its own permission for the listed hosts.
