@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.19.1](https://github.com/giovi321/smalltv-mod/tree/v3.19.1).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.21.0](https://github.com/giovi321/smalltv-mod/tree/v3.21.0).
 
 [Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -10,7 +10,7 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.19.1 cannot load STF2 fonts. Studio V1 downloads retain the original English dates.
+The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 supports the same Russian packages through STF2 fonts. Studio V1 downloads retain the original English dates.
 
 [Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Fourteen clocks also have [Eco variants](docs/eco/) with slower animation.
 
@@ -86,7 +86,7 @@ The packer cuts opaque animation windows out of the backdrop and separates movin
 
 ## Publish lab updates
 
-For themes and gallery changes, run `python tools/package_release.py --lab-only` in the release environment. Check the preview and both ZIPs in `docs/downloads/`. Add a dated entry to `CHANGELOG.md` and commit the sources and refreshed `docs/` files together. Pushing `main` publishes the gallery and downloads through GitHub Pages. Reserve Git tags and GitHub Releases for firmware updates.
+For themes and gallery changes, run `python tools/package_release.py --lab-only` in the release environment. Check the preview and all three ZIPs in `docs/downloads/`. Add a dated entry to `CHANGELOG.md` and commit the sources and refreshed `docs/` files together. Pushing `main` publishes the gallery and downloads through GitHub Pages. Reserve Git tags and GitHub Releases for firmware updates.
 
 ## Publish firmware manually
 
@@ -105,4 +105,4 @@ The initial tag is `v3.18.0-yagee`. For each subsequent firmware release increas
 
 ## Credits
 
-Original firmware by [giovi321](https://github.com/giovi321), distributed under the [WTFPL](LICENSE). Theme author and fork maintainer [yagee](https://github.com/yagee). The notification masks use [LobeHub](https://github.com/lobehub/lobe-icons) icon references. The lab includes the Adafruit GFX bitmap font and its license. This is an independent community fork.
+Original firmware by [giovi321](https://github.com/giovi321), distributed under the [PolyForm Noncommercial License 1.0.0](LICENSE) from upstream v3.20.0 onward. Earlier releases through v3.19.1 remain under the WTFPL. Theme author and fork maintainer [yagee](https://github.com/yagee). The notification masks use [LobeHub](https://github.com/lobehub/lobe-icons) icon references. The lab includes the Adafruit GFX bitmap font and its license. This is an independent community fork.

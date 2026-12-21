@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.21.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.21.0-yagee) — 2026-12-21
+
+- Updated the firmware base to [smalltv-mod v3.21.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.21.0), including the calendar mode and Russian dates on Spec 2 clocks with Cyrillic STF2 fonts.
+- Select Russian in the gallery before downloading a theme, then choose Russian under **Clock & night mode** on the device. Rotation and the nine custom notification animations remain available.
+- Adopted the upstream [PolyForm Noncommercial License 1.0.0](LICENSE) introduced in v3.20.0.
+
 ## Clock gallery — 2026-12-21
 
 - Browse [60 clock faces](https://yagee.github.io/smalltv-mod/) for upstream smalltv-mod and Yagee Edition. Search by name, filter by style or compatibility and preview dates in seven languages.
