@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0e0d">
-<title>SmallTV Mod · Yagee Edition</title>
+<title>SmallTV Clock Gallery · by Yagee</title>
 <link rel="icon" type="image/svg+xml" href="src/assets/logo.svg">
 <link rel="preload" as="image" href="sprites/orbital-dawn.png" fetchpriority="high">
 <link rel="stylesheet" href="lab.css">
@@ -20,21 +20,21 @@
 </svg>
 <header><div class="wrap top">
 <a class="brand" href="#home"><img src="src/assets/logo.svg" width="36" height="36" alt="">SmallTV<span>Mod</span></a>
-<nav aria-label="Main"><a href="#themes">Themes</a><a href="#animations">Animations</a><a href="#firmware">Firmware</a><a href="#api">API</a></nav>
+<nav aria-label="Main"><a href="#themes">Gallery</a><a href="#animations">Animations</a><a href="#firmware">Yagee Edition</a><a href="#api">API</a></nav>
 <a class="github" href="https://github.com/yagee/smalltv-mod">GitHub ↗</a>
 </div></header>
 <main class="wrap">
 <section id="home">
 <div class="hero">
 <div class="intro">
-<div class="eyebrow">Yagee Edition <span>/</span> v@@VERSION@@</div>
-<h1>SmallTV Mod<span>.</span></h1>
-<p>Custom firmware for the GeekMagic SmallTV. Rotate your favorite clock themes in any order and get animated notifications from your tools.</p>
+<div class="eyebrow">SmallTV Mod <span>/</span> 240 × 240</div>
+<h1>Clock gallery<span>.</span></h1>
+<p>Explore live clock faces for your GeekMagic SmallTV. Pick a design and install it directly on smalltv-mod.</p>
 <div class="actions">
-<a href="https://github.com/yagee/smalltv-mod/releases/download/v@@VERSION@@/firmware.bin" class="btn primary binary" download><svg><use href="#download"/></svg>Download firmware</a>
-<a href="#themes" class="btn">Explore themes <svg><use href="#arrow"/></svg></a>
+<a href="#themes" class="btn primary">Browse clocks <svg><use href="#arrow"/></svg></a>
+<button id="install" class="btn">How to install</button>
 </div>
-<small>ESP8266 · ESP-12F · 4 MB flash</small>
+<small>Want custom notifications? <a href="#firmware">Explore Yagee Edition ↗</a></small>
 </div>
 <div class="showcase">
 <button id="device" aria-label="Enlarge featured clock"><canvas width="240" height="240" id="featured"></canvas><i></i></button>
@@ -42,43 +42,56 @@
 </div>
 </div>
 <div id="themes" class="section">
-<div class="row"><h2>Clock themes <span id="count"></span></h2>
-<div class="actions"><label class="toggle"><input id="performanceMode" type="checkbox">Performance</label>
-<label class="toggle"><input id="live" type="checkbox" checked>Local time</label></div></div>
-<div class="actions lab-downloads">
-<a class="btn" href="downloads/themes.zip" download><svg><use href="#download"/></svg>Download all themes</a>
-<a class="btn" href="downloads/smalltv-lab.zip" download><svg><use href="#download"/></svg>Download offline lab</a>
+<div class="row"><h2>Collection <span id="count" aria-live="polite"></span></h2>
+<div class="actions"><a class="btn" id="bundle" href="downloads/themes.zip" download><svg><use href="#download"/></svg>All themes · ZIP</a>
+<a class="btn lab-downloads" href="downloads/smalltv-lab.zip" download>Offline gallery</a></div></div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search clocks" aria-label="Search clocks">
+<label class="locale">Clock language<select id="locale">
+<option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ru">Русский</option></select></label>
+<label class="toggle"><input id="live" type="checkbox" checked>Local time</label>
+<label class="toggle"><input id="performanceMode" type="checkbox">Performance</label>
 </div>
+<small id="compat"></small>
+<div id="filters" class="actions" role="group" aria-label="Theme filters">
+<button data-filter="all" aria-pressed="true">All</button><button data-filter="animated">Animated</button><button data-filter="analog">Analog</button><button data-filter="eco">Eco</button><button data-filter="minute">Minute progress</button><button data-filter="studio">Studio V1 available</button>
+</div>
+<p id="profileIntro" hidden>Open a clock to see its redraw map and simulate a slower display. Rates for the standard Latin font come from a 60-second desktop replay across midnight. Review flags are estimates.</p>
+<div class="grid" id="clocks"></div>
+<p id="empty" hidden>No matching clocks. <button id="clearSearch">Clear search and filters</button></p>
 <div class="clock-guides">
-<details>
+<details id="guide">
 <summary>How to install a clock theme</summary>
 <p>Download a .stheme file. In your device’s web interface open <b>Display → Theme clocks → Install .stheme</b>, select the package and click <b>Use theme</b>. Set your time zone under <b>Clock &amp; night mode</b>.</p>
-<p>Spec 1 themes open in SmallTV Studio V1. Minute progress themes require smalltv-mod 3.4.0 or later. Nixie Tube, Flip Clock, Dot Matrix and Seven Segment use Spec 2 frame bindings and require 3.9.0 or later. Turn off Local time to preview a minute change after four seconds.</p>
+<p>Use smalltv-mod 3.4.0 or later for localized dates. Choose the clock language under <b>Clock &amp; night mode</b>. Where available, the Studio V1 download keeps English dates. Nixie Tube, Flip Clock, Dot Matrix and Seven Segment use Spec 2 frame bindings and require 3.9.0 or later. Turn off Local time to preview a minute change after four seconds.</p>
 </details>
 <details class="rotation">
-<summary>How to rotate clock themes</summary>
+<summary>How to rotate clock themes in Yagee Edition</summary>
 <p>Install at least two <code>.stheme</code> files under <b>Display → Theme clocks</b> in the device web interface. Choose <b>Theme clock</b> as the display mode or include it in <b>Carousel</b>.</p>
 <p>Turn on <b>Rotate clock themes</b>, check the clocks you want and use ↑ and ↓ to set their order. Choose 10–3,600 seconds per clock and press <b>Save settings</b>.</p>
 <p>The timer counts only time on screen. It pauses during notifications and other carousel modes. To return to a single clock, turn rotation off, save and choose <b>Use theme</b>.</p>
 </details>
 </div>
-<div id="filters" class="actions" role="group" aria-label="Theme filters">
-<button data-filter="all" aria-pressed="true">All</button><button data-filter="animated">Animated</button><button data-filter="minute">Minute progress</button><button data-filter="studio">Studio compatible</button>
-</div>
-<p id="profileIntro" hidden>Open a clock to see its redraw map and simulate a slower display. Rates come from a 60-second desktop replay across midnight. Review flags are estimates.</p>
-<div class="grid" id="clocks"></div>
+
 </div>
 </section>
 <section id="builder" class="section" hidden>
 <div class="eyebrow" id="builderTag">Notifications</div>
 <div class="row"><h2 id="builderHeading">Animation studio</h2><button id="pause">Pause previews</button></div>
 <p id="builderNote"></p>
+<p class="firmware-note">Built-in animations work with standard smalltv-mod. Custom animations require <a href="#firmware">Yagee Edition firmware ↗</a> on your device.</p>
 <div class="workbench">
 <form id="settings">
-<label>Animation<select id="anim">
+<div class="animation-choice">
+<label>Animation<select id="anim" aria-describedby="animationSupport">
 <optgroup id="editionOptions" label="Yagee Edition"></optgroup>
 <optgroup id="builtinOptions" label="Built-in"></optgroup>
 </select></label>
+<div id="animationSupport" role="status" aria-atomic="true">
+<span id="customSupport" hidden><b>Custom</b> Requires Yagee Edition</span>
+<span id="builtinSupport" hidden><b>Built-in</b> Works with standard smalltv-mod</span>
+</div>
+</div>
 <div class="pair"><div class="color-field">
 <label class="toggle"><input id="customColor" type="checkbox">Custom color</label>
 <div class="color"><input type="color" id="ink" aria-label="Notification color" value="#00ff41" hidden><span id="presetSwatch" hidden></span><output id="hex" for="ink customColor preset"></output></div>
@@ -111,7 +124,9 @@
 </section>
 <section id="firmware" class="section" hidden>
 <div class="eyebrow">Yagee Edition</div>
-<h2>Firmware</h2>
+<h2>Yagee Edition firmware</h2>
+<p>Rotate your favorite clocks and send custom Codex, OpenAI and ASCII notifications. <a href="#animations">Try the animation studio →</a></p>
+<p>The gallery works with upstream smalltv-mod. This optional v@@VERSION@@ build supports the six Latin-script clock languages. Russian dates require upstream v3.21.0 or later.</p>
 <p>For the GeekMagic SmallTV with an ESP8266, ESP-12F module, 4 MB flash and a 240 × 240 display. Check your board before installing. ESP32 devices need a different image.</p>
 <div class="panel">
 <h3>v@@VERSION@@</h3>
@@ -128,7 +143,7 @@
 <p>Subsequent GitHub updates use the latest stable release from <code>yagee/smalltv-mod</code>. The numeric version must increase for the device to offer an update.</p>
 </section>
 </main>
-<footer class="wrap"><span>SmallTV Mod · Yagee Edition</span><a href="https://github.com/giovi321/smalltv-mod">Upstream project ↗</a></footer>
+<footer class="wrap"><span>SmallTV Clock Gallery · by Yagee</span><a href="https://github.com/giovi321/smalltv-mod">Upstream project ↗</a></footer>
 <dialog id="viewer" aria-labelledby="modalTitle">
 <div class="row"><h3 id="modalTitle"></h3><button id="close" aria-label="Close preview">✕</button></div>
 <div class="inspection">
@@ -156,6 +171,8 @@
 </section>
 </div>
 <div class="row options"><label class="toggle"><input id="inspect" type="checkbox">Performance</label><small id="rateNote"></small></div>
+<div class="row"><label id="modalLanguage" class="locale">Clock language</label><a id="studio" download>Studio V1 · English ↓</a></div>
+<small id="modalCompat"></small>
 <div class="row"><small id="info"></small><a id="save" class="btn primary" download>Download .stheme</a></div>
 </dialog>
 <script src="catalog.js"></script><script src="lab.js"></script>

@@ -2,7 +2,7 @@
 
 Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.19.1](https://github.com/giovi321/smalltv-mod/tree/v3.19.1).
 
-[Interactive lab](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
+[Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
 | Digital Rain | Snow Shell | Orbital Dawn |
 | --- | --- | --- |
@@ -10,9 +10,11 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-[Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Ten clocks also have [Eco variants](docs/eco/) with slower animation.
+The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.19.1 cannot load STF2 fonts. Studio V1 downloads retain the original English dates.
 
-[Download the offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip) for the complete gallery, all standard and Eco packages, and the ESP8266 firmware. Extract the archive and open `index.html`. Browse **Themes** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Firmware** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
+[Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Fourteen clocks also have [Eco variants](docs/eco/) with slower animation.
+
+[Download the offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip) for the complete gallery, all standard and Eco packages, and the ESP8266 firmware. Extract the archive and open `index.html`. Browse **Gallery** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Yagee Edition** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 
 - **Firmware** — `firmware.bin` targets the standard ESP8266 SmallTV. Check the board before installing. Other SmallTV variants need different images.
 - **Clock faces** — choose an individual [.stheme package](docs/themes/) or extract `themes.zip`. In the device UI, select **Display → Theme clocks → Install .stheme → Use theme**. Choose your timezone under **Clock & night mode**. Install only the themes you want within the available filesystem space.
@@ -56,7 +58,7 @@ Edit [lab/](lab/) for the UI and [themes/](themes/) for clocks. Regenerate `src/
 
 ## Profile clock themes
 
-Open **Themes → Performance** in the [lab](docs/index.html) and select a clock. The redraw heatmap shows how often the renderer writes each pixel. Green means fewer than one update per second, yellow means one to fewer than four, and red means four or more. The scanout simulator paints rows at an adjustable pixel budget and skips frames when busy. Its throughput is illustrative. Actual panel refresh, flash latency and Wi-Fi scheduling require a device test.
+Open **Gallery → Performance** in the [lab](docs/index.html) and select a clock. The redraw heatmap shows how often the renderer writes each pixel. Green means fewer than one update per second, yellow means one to fewer than four, and red means four or more. The scanout simulator paints rows at an adjustable pixel budget and skips frames when busy. Its throughput is illustrative. Actual panel refresh, flash latency and Wi-Fi scheduling require a device test.
 
 **Standard** preserves the original motion. For sustained animation above 80,000 pixels/s, the lab can also offer an **Eco** package with a lower frame rate and a separate theme ID. Eco preserves all frames and plays the animation more slowly. It reduces average traffic, but a single update can still be large. The individual packages are available from the viewer and the offline lab. The main themes archive contains the standard versions.
 
@@ -88,7 +90,7 @@ For themes and gallery changes, run `python tools/package_release.py --lab-only`
 
 ## Publish firmware manually
 
-1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/`, `docs/eco/` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
+1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/`, `docs/eco/`, `docs/ru/`, `docs/studio/`, `docs/FONT-LICENSE.txt` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
 2. Configure **Settings → Pages → Deploy from a branch → main → /docs**. The two inherited workflows are manual only. The local release process needs no custom GitHub Actions workflow.
 3. Create a public stable release in **yagee/smalltv-mod** with the tag printed by the script. Mark it as latest. Attach all four files from `dist/` under their exact names.
 

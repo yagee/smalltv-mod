@@ -61,7 +61,7 @@ function firmwarePreview(c,anim,frame,color,title,label){
   let x=120-str.length*6;
   for(const ch of str){
    for(let col=0;col<5;col++){
-    const bits=font5.charCodeAt((ch.charCodeAt(0)-32)*5+col);
+    const bits=dateGlyphs[ch]?.[i]??font5.charCodeAt((ch.charCodeAt(0)-32)*5+col);
     for(let k=0;k<8;k++)if(bits&(1<<k))c.fillRect(x+2*col,y+2*k,2,2);
    }
    x+=12;
@@ -179,9 +179,9 @@ function drawClock(theme,date,ms){
  const ctx=context(theme.screen);
  const fields={
   HH:pad(date.getHours()),MM:pad(date.getMinutes()),SS:pad(date.getSeconds()),
-  WD:'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[date.getDay()],
+  WD:clockDates[$('locale').value][0][date.getDay()],
   DD:pad(date.getDate()),MO:pad(date.getMonth()+1),YYYY:date.getFullYear(),
-  MON:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[date.getMonth()]
+  MON:clockDates[$('locale').value][1][date.getMonth()]
  };
  ctx.fillStyle=rgb565(theme.background);
  ctx.fillRect(0,0,240,240);
@@ -206,7 +206,7 @@ function drawClock(theme,date,ms){
    ctx.fillStyle=rgb565(layer.color);
    for(const ch of text){
     for(let i=0;i<5;i++){
-     const bits=font5.charCodeAt((ch.charCodeAt(0)-32)*5+i);
+     const bits=dateGlyphs[ch]?.[i]??font5.charCodeAt((ch.charCodeAt(0)-32)*5+i);
      for(let j=0;j<8;j++)if(bits&(1<<j)){
       ctx.fillRect(x+cols[i],y+rows[j],cols[i+1]-cols[i],rows[j+1]-rows[j]);
      }
@@ -236,7 +236,7 @@ function renderClocks(ms){
    showPreview(date,ms);
   }
   if(!targets.length)continue;
-  const key=floor(date.getTime()/1000)+'/'+theme.motion.map(l=>clockFrame(l,date,ms)).join('/');
+  const key=$('locale').value+floor(date.getTime()/1000)+'/'+theme.motion.map(l=>clockFrame(l,date,ms)).join('/');
   if(theme.key!==key){
    drawClock(theme,date,ms);
    theme.key=key;
@@ -288,10 +288,15 @@ function selectRate(eco){
   $('normalRate').setAttribute('aria-pressed',!eco);
   $('ecoRate').setAttribute('aria-pressed',eco);
  }
- $('save').href=eco?t.eco.url:t.url;
+ const download=packageFor(eco?t.eco:t);
+ $('save').href=download.url;
+ $('studio').hidden=!t.studio;
+ $('studio').href='studio/'+t.id+'.stheme';
+ $('modalLanguage').hidden=!t.ruSize;
+ $('modalCompat').textContent=t.ruSize?$('compat').textContent:'This clock has no weekday or month names.';
  $('save').textContent=eco?'Download Eco .stheme':'Download .stheme';
  $('rateNote').textContent=eco?'Slower motion · Separate installation':'';
- $('info').textContent='Spec '+t.spec+' · v'+t.version+' · '+Math.ceil(s.size/1024)+' KiB';
+ $('info').textContent='Spec '+t.spec+' · v'+t.version+' · '+Math.ceil(download.size/1024)+' KiB';
  $('numbers').replaceChildren();
  for(const [name,value] of [
   ['Display writes',redrawRate(s)],['Pixels changing',s.changed+'%'],
@@ -447,15 +452,52 @@ for(const theme of catalog){
  card.clock=theme;
  visibleClocks.observe(card);
 }
+const modalLocale=$('locale').cloneNode(true);
+modalLocale.id='modalLocale';
+$('modalLanguage').append(modalLocale);
+function packageFor(item){
+ if($('locale').value==='ru'&&item.ruSize){
+  return {url:'ru/'+item.url.split('/').pop(),size:item.ruSize};
+ }
+ return {url:item.url,size:item.size??item.profile.size};
+}
+function setLocale(lang){
+ $('locale').value=modalLocale.value=lang;
+ $('bundle').href=lang==='ru'?'downloads/themes-ru.zip':'downloads/themes.zip';
+ $('compat').textContent=lang==='ru'?
+  'Russian downloads include Cyrillic fonts. Requires smalltv-mod 3.21.0 or later. Set Clock language to Russian on your device.':
+  'Preview language only. Dates follow the clock language on your device. Choose Russian for packages with Cyrillic fonts.';
+ for(const t of catalog){
+  const item=packageFor(t);
+  t.card.querySelector('a').href=item.url;
+  t.card.querySelector('small').textContent='Spec '+t.spec+' · '+Math.ceil(item.size/1024)+' KiB'+(t.eco?' · Eco':'');
+ }
+ if(enlarged)selectRate(!!enlarged.eco&&$('ecoRate').getAttribute('aria-pressed')==='true');
+ renderClocks(performance.now());
+}
+modalLocale.onchange=$('locale').onchange=e=>setLocale(e.target.value);
+setLocale($('locale').value);
+$('install').onclick=()=>{
+ $('guide').open=true;
+ $('guide').parentElement.scrollIntoView();
+};
+let activeFilter='all';
 function filterClocks(mode){
+ activeFilter=mode;
+ const query=$('search').value.trim().toLowerCase();
  for(const button of $('filters').children)button.setAttribute('aria-pressed',button.dataset.filter===mode);
  for(const t of catalog){
-  t.card.hidden=!(mode==='all'||mode==='animated'&&t.animated||mode==='studio'&&t.spec===1||
+  t.card.hidden=!t.name.toLowerCase().includes(query)||!(mode==='all'||mode==='animated'&&t.animated||mode==='studio'&&t.studio||
+    mode==='analog'&&t.layers.some(l=>l.shape==='hand')||mode==='eco'&&t.eco||
     mode==='minute'&&t.layers.some(l=>l.bind?.width||l.bind?.x?.source==='time.second'));
  }
- $('count').textContent=catalog.filter(t=>!t.card.hidden).length;
+ const count=catalog.filter(t=>!t.card.hidden).length;
+ $('count').textContent=count;
+ $('empty').hidden=count!==0;
 }
 for(const button of $('filters').children)button.onclick=()=>filterClocks(button.dataset.filter);
+$('search').oninput=()=>filterClocks(activeFilter);
+$('clearSearch').onclick=()=>{$('search').value='';filterClocks('all')};
 filterClocks('all');
 cycle(0);
 
@@ -468,6 +510,9 @@ function updateRequest(){
  if(!effectsReady)return;
  const host=$('host').value.trim(),ttl=$('ttl').valueAsNumber;
  const name=$('anim').value;
+ const builtin=!!notifications[name].builtin;
+ $('customSupport').hidden=builtin;
+ $('builtinSupport').hidden=!builtin;
  const custom=$('customColor').checked;
  const title=$('titleText').value,label=$('labelText').value;
  payload={type:$('preset').value,anim:name};
@@ -597,7 +642,7 @@ function route(){
   $('reference').hidden=!api;
   $('builderTag').textContent=api?'Developer tools':'Notifications';
   $('builderHeading').textContent=api?'API builder':'Animation studio';
-  $('builderNote').textContent=api?'Build a request for your SmallTV. This page never contacts your device.':'Choose an effect and customize the two lines below it. Previews loop until you pause them.';
+  $('builderNote').textContent=api?'Build a request for your SmallTV. This page never contacts your device.':'Preview any animation in your browser and customize the two lines of text.';
   loadEffects();
  }
  if(page==='themes')$('themes').scrollIntoView();

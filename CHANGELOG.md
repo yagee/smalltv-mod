@@ -1,5 +1,14 @@
 # Changelog
 
+## Clock gallery — 2026-12-21
+
+- Browse [60 clock faces](https://yagee.github.io/smalltv-mod/) for upstream smalltv-mod and Yagee Edition. Search by name, filter by style or compatibility and preview dates in seven languages.
+- Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian before downloading individual themes or the [full collection](https://yagee.github.io/smalltv-mod/downloads/themes-ru.zip). The included Cyrillic fonts require smalltv-mod v3.21.0 or later.
+- Retained 43 English Studio V1 downloads and expanded the Eco selection to 14 clocks.
+- [Animation Studio](https://yagee.github.io/smalltv-mod/#animations) and the [API builder](https://yagee.github.io/smalltv-mod/#api) now show which effects require Yagee Edition.
+
+This Pages update leaves Yagee Edition firmware at v3.19.1. Use the standard downloads with this version.
+
 ## [v3.19.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.19.1-yagee) — 2026-12-18
 
 - Updated the firmware base to [smalltv-mod v3.19.1](https://github.com/giovi321/smalltv-mod/releases/tag/v3.19.1). On ESP8266, Yahoo tickers can reconnect after a restart and theme data requests handle responses that arrive in separate chunks.
