@@ -1,5 +1,10 @@
 # Changelog
 
+## Clock gallery — 2026-12-22
+
+- Standard and Eco clocks now use Pixel Classic for time and date text. The gallery previews match the embedded glyphs, including the narrower colon and digit 1. Studio V1 copies retain the built-in font.
+- Included [CC BY-NC 4.0 terms](themes/LICENSE.md) for the original designs and glyphs in the gallery and theme archives.
+
 ## [v3.21.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.21.0-yagee) — 2026-12-21
 
 - Updated the firmware base to [smalltv-mod v3.21.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.21.0), including the calendar mode and Russian dates on Spec 2 clocks with Cyrillic STF2 fonts.

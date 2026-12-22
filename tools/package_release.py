@@ -1,5 +1,8 @@
 """Assemble the static lab and release assets after tools/release.sh builds smalltv."""
 import argparse
+from datetime import datetime, timezone
+import struct
+import theme_native
 from copy import deepcopy
 import hashlib
 import json
@@ -7,8 +10,6 @@ import math
 from pathlib import Path
 import re
 import shutil
-import subprocess
-import sys
 import tempfile
 import zipfile
 
@@ -34,18 +35,35 @@ def archive(path, files, root, extra=()):
             bundle.writestr(info, f.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 
 
+def render_preview(package, raw, start, fps, seconds):
+    """Render embedded fonts with the same engine as the device."""
+    epoch = int(datetime.fromisoformat(start).replace(tzinfo=timezone.utc).timestamp())
+    count = fps * seconds
+    theme_native.run('preview', package, raw, epoch, fps, count)
+    with raw.open('rb') as stream:
+        if stream.read(12) != b'STP1'+struct.pack('<HHHH', 240, 240, fps, count):
+            raise ValueError(f'Invalid preview for {package}')
+        frames = [Image.frombytes('RGB', (240, 240), stream.read(240*240*3))
+                  for _ in range(count)]
+    raw.unlink()
+    frames[0].save(package.with_suffix('.png'))
+    delays = [10*(round((i+1)*100/fps)-round(i*100/fps)) for i in range(count)]
+    frames[0].save(package.with_suffix('.gif'), save_all=True, append_images=frames[1:],
+                   loop=0, duration=delays, disposal=2)
+
+
 def pack_clock(source, manifest, package, scratch):
     """Compare native renders before accepting any lossless changes."""
     scratch.mkdir(parents=True)
     original = scratch/'source.stheme'
-    original.write_bytes(build(source))
+    original.write_bytes(gallery_dates.embed(build(source)))
     before = profile(original)
     for split in (True, False):
         target = scratch/('split' if split else 'cut')
         candidate = optimize(source, target, manifest, split=split)
         if not candidate:
             continue
-        package.write_bytes(build(target))
+        package.write_bytes(gallery_dates.embed(build(target)))
         after = profile(package, original)
         if (all(after[k] <= before[k] for k in ('rows','reads','pixels','peak','kib','size'))
                 and after['kib'] < before['kib']):
@@ -75,7 +93,7 @@ def make_eco(source, m, stats, site, scratch):
     (dest/'theme.json').write_text(json.dumps(slow,indent=2)+'\n')
     path = site/'eco'/(slow['theme']['id']+'.stheme')
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(build(dest))
+    path.write_bytes(gallery_dates.embed(build(dest)))
     return dict(fps=rate, profile=profile(path), url=path.relative_to(site).as_posix())
 
 
@@ -142,9 +160,9 @@ def build_themes(site, scratch):
         results[slug] = stats
         eco = make_eco(folder, m, stats, site, scratch/slug)
         if eco:
-            eco['ruSize'] = gallery_dates.russian(site, site/eco['url'])
+            eco['ruSize'] = gallery_dates.russian(site, site/eco['url'], build(scratch/slug/'eco'))
             results[slug+'-eco'] = eco['profile']
-        subprocess.run([sys.executable, SKILL, 'validate', package], check=True)
+        theme_native.validate_package(package)
         animations = [l for l in m['layers'] if l['type'] == 'animation']
         seconds, fps = (60, 1) if not animations else (8, max(l['fps'] for l in animations))
         hands = any(l.get('shape') == 'hand' for l in m['layers'])
@@ -159,12 +177,10 @@ def build_themes(site, scratch):
             seconds = period if period <= 10 else 8
         if slug == 'digital-rain':
             seconds, fps = 10, 5
-        subprocess.run([sys.executable, SKILL, 'preview', package, packages / slug,
-                        '--time', preview_time, '--seconds', str(seconds),
-                        '--fps', str(fps), '--scale', '1'], check=True)
+        render_preview(package, scratch/slug/'frames.rgb', preview_time, fps, seconds)
         sprites = clock_sheet(folder, m['layers'], site/'sprites'/(slug+'.png'))
         catalog.append(dict(id=slug, name=theme['name'], version=theme['version'],
-                            profile=stats, eco=eco, studio=studio, ruSize=gallery_dates.russian(site, package), before={k:before[k] for k in ('pixels','kib','size')},
+                            profile=stats, eco=eco, studio=studio, ruSize=gallery_dates.russian(site, package, build(folder)), before={k:before[k] for k in ('pixels','kib','size')},
                             spec=m['spec'], size=package.stat().st_size, animated=bool(animations) or hands,
                             background=m['display']['background'], layers=m['layers'], sprites=sprites))
     if not catalog:
@@ -173,7 +189,7 @@ def build_themes(site, scratch):
                                      json.dumps(catalog, separators=(',', ':')) + ';\n')
     with (site/'catalog.js').open('a') as js:
         print('const clockDates =', json.dumps(gallery_dates.dates), ';', file=js)
-        print('const dateGlyphs =', json.dumps(gallery_dates.glyphs), ';', file=js)
+        print('const pixelClassic =', json.dumps(gallery_dates.glyphs), ';', file=js)
     report(results, scratch)
     return len(catalog)
 
@@ -206,7 +222,9 @@ def main():
         (site / '.nojekyll').touch()
         notify_gallery.generate(site / 'notifications.js')
         (stage / 'firmware.bin').write_bytes(firmware)
-        archive(stage / 'themes.zip', (site / 'themes').glob('*.stheme'), site / 'themes')
+        license_doc = site/'THEME-LICENSE.md'
+        shutil.copyfile('themes/LICENSE.md', license_doc)
+        archive(stage / 'themes.zip', (site / 'themes').glob('*.stheme'), site / 'themes', extra=[license_doc])
         downloads = site/'downloads'
         downloads.mkdir()
         shutil.copyfile(stage/'themes.zip', downloads/'themes.zip')
@@ -217,7 +235,7 @@ def main():
         for package in (site/'themes').glob('*.stheme'):
             variant = site/'ru'/package.name
             shutil.copyfile(variant if variant.exists() else package, russian/package.name)
-        archive(downloads/'themes-ru.zip', russian.glob('*.stheme'), russian, extra=[license_file])
+        archive(downloads/'themes-ru.zip', russian.glob('*.stheme'), russian, extra=[license_doc])
         shutil.copytree(site, 'docs', dirs_exist_ok=True)
         # Hosted pages already have the original logo in the Astro source tree.
         logo = Path('src/assets/logo.svg')
@@ -235,7 +253,7 @@ def main():
         for name in ('clock-profile.csv','clock-profile.json'):
             shutil.copyfile(stage/name, Path('dist')/name)
         if args.lab_only:
-            archive(Path('dist/preview-eco.zip'), (site/'eco').glob('*.stheme'), site/'eco')
+            archive(Path('dist/preview-eco.zip'), (site/'eco').glob('*.stheme'), site/'eco', extra=[license_doc])
             shutil.copyfile(stage/'smalltv-lab.zip', 'dist/preview-lab.zip')
             shutil.copyfile(stage/'themes.zip', 'dist/preview-themes.zip')
             print(f'Local preview ready ({count} themes)')

@@ -10,7 +10,9 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 supports the same Russian packages through STF2 fonts. Studio V1 downloads retain the original English dates.
+The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 supports the same Russian packages through STF2 fonts. Studio V1 downloads retain the built-in font and English dates.
+
+Standard and Eco downloads embed Pixel Classic for time and date text (firmware 3.6.0+). Nixie Tube, Flip Clock, Dot Matrix and Seven Segment keep their illustrated digits and require 3.9.0+. The [original theme artwork, layouts and Pixel Classic glyphs](themes/LICENSE.md) by [yagee](https://github.com/yagee) are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
 [Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Fourteen clocks also have [Eco variants](docs/eco/) with slower animation.
 
@@ -90,7 +92,7 @@ For themes and gallery changes, run `python tools/package_release.py --lab-only`
 
 ## Publish firmware manually
 
-1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/`, `docs/eco/`, `docs/ru/`, `docs/studio/`, `docs/FONT-LICENSE.txt` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
+1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/`, `docs/eco/`, `docs/ru/`, `docs/studio/`, `docs/FONT-LICENSE.txt`, `docs/THEME-LICENSE.md` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
 2. Configure **Settings → Pages → Deploy from a branch → main → /docs**. The two inherited workflows are manual only. The local release process needs no custom GitHub Actions workflow.
 3. Create a public stable release in **yagee/smalltv-mod** with the tag printed by the script. Mark it as latest. Attach all four files from `dist/` under their exact names.
 

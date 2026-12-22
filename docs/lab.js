@@ -61,7 +61,7 @@ function firmwarePreview(c,anim,frame,color,title,label){
   let x=120-str.length*6;
   for(const ch of str){
    for(let col=0;col<5;col++){
-    const bits=dateGlyphs[ch]?.[i]??font5.charCodeAt((ch.charCodeAt(0)-32)*5+col);
+    const bits=font5.charCodeAt((ch.charCodeAt(0)-32)*5+col);
     for(let k=0;k<8;k++)if(bits&(1<<k))c.fillRect(x+2*col,y+2*k,2,2);
    }
    x+=12;
@@ -201,17 +201,21 @@ function drawClock(theme,date,ms){
   }else if(layer.type==='text'){
    const text=layer.value.replace(/{(\w+)}/g,(_,key)=>fields[key]);
    const {cell,cols,rows}=fontGrid(layer.size);
-   if(layer.anchor==='top-center')x-=floor(cell*text.length/2);
-   if(layer.anchor==='top-right')x-=cell*text.length;
+   // Match Pixel Classic's embedded advances for the colon and narrow ones.
+   const trim=layer.value==='{HH}:{MM}' ? floor(layer.size/8) : 0;
+   const width=cell*text.length-(trim ? 2*trim*text.match(/[1:]/g).length : 0);
+   if(layer.anchor==='top-center')x-=floor(width/2);
+   if(layer.anchor==='top-right')x-=width;
    ctx.fillStyle=rgb565(layer.color);
    for(const ch of text){
+    const inset=ch==='1'||ch===':' ? trim : 0;
     for(let i=0;i<5;i++){
-     const bits=dateGlyphs[ch]?.[i]??font5.charCodeAt((ch.charCodeAt(0)-32)*5+i);
+     const bits=layer.value.includes('{') ? pixelClassic[ch][i] : font5.charCodeAt((ch.charCodeAt(0)-32)*5+i);
      for(let j=0;j<8;j++)if(bits&(1<<j)){
-      ctx.fillRect(x+cols[i],y+rows[j],cols[i+1]-cols[i],rows[j+1]-rows[j]);
+      ctx.fillRect(x-inset+cols[i],y+rows[j],cols[i+1]-cols[i],rows[j+1]-rows[j]);
      }
     }
-    x+=cell;
+    x+=cell-2*inset;
    }
   }else{
    const index=layer.type==='animation'?clockFrame(layer,date,ms):0;
