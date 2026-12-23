@@ -1,5 +1,12 @@
 # Changelog
 
+## [v3.24.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.24.1-yagee) — 2026-12-24
+
+- Rotation keeps each data source's fetch schedule across clock changes and reordering. Fetched values are released with the face to conserve memory. A returning clock may show placeholders until the next scheduled update.
+- Clocks that passed the memory check wait for a retry if memory temporarily runs low. Home and unrelated settings saves preserve the current clock.
+- Invalid rotation settings now return HTTP 400 with a reason. Saving a long list reserves more memory, and startup moves the saved list after the JSON document is released.
+- Reduced stack usage when checking a selected theme before deletion. The API still protects selected themes and refuses deletion when it cannot verify a package.
+
 ## [v3.24.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.24.0-yagee) — 2026-12-23
 
 - Added optional **Sync to clock** for theme rotation. At 30 seconds, clocks change at :00 and :30. Existing settings keep the visible-time timer.

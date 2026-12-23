@@ -46,6 +46,8 @@ it changes on the minute. The first interval can be shorter. If the clock was
 hidden across several boundaries, it advances once when it returns.
 Until the device has the time, the visible-time timer applies.
 
+From **v3.24.1-yagee**, switching clocks preserves the next fetch time for each dynamic source. Only the current face holds its values. A returning face may show placeholders until its next update. A clock that previously passed the memory check waits five seconds before retrying if memory runs low.
+
 To remove a clock from rotation, uncheck it and save. To switch back to one clock, turn rotation off, save and choose **Use theme**.
 
 For themes that request your location, select the installed theme and review the listed hosts before enabling location sharing. Permission applies only to that theme, including during rotation. Reinstalling a theme clears its permission.
