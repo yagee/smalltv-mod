@@ -6,6 +6,7 @@
 #include "WifiReserve.h"
 #include "ThemeDataClient.h"
 #include "ThemeFootprint.h"
+#include "ThemeText.h"
 #include <Arduino_GFX_Library.h>
 #include <font/glcdfont.h>
 #include <algorithm>
@@ -43,7 +44,11 @@ class Panel : public smalltv::Display {
 // waits instead.
 constexpr uint32_t LoadFreeHeap = ThemeMode::ParseFreeHeap;
 constexpr uint32_t LoadLargestBlock = ThemeMode::ParseLargestBlock;
-const char* const WaitingForMemory = "Waiting for free memory";
+// In flash: read with strcmp_P and FPSTR() only.
+const char WaitingForMemory[] PROGMEM = "Waiting for free memory";
+#ifndef FPSTR
+#define FPSTR(p) (p)   // the host tests
+#endif
 }
 void ThemeMode::begin(const Settings& s) {
   // The theme the settings hold now passed and was saved in an earlier boot: a
@@ -204,6 +209,7 @@ void ThemeMode::invalidate(const Settings& s) {
   const bool onScreen = s.mode == MODE_THEME || (s.mode == MODE_CAROUSEL && s.carouselTheme);
   if (rotating_ || loadedId_ != s.themeId || !onScreen) unload();
   rotating_ = ticking_ = backingOff_ = false;
+  clockSlot_ = NoSlot;
   nextOffset_ = visibleMs_ = failures_ = 0;
   if (s.themeRotation.enabled) {
     pending_.drop();
@@ -263,7 +269,7 @@ __attribute__((noinline)) void ThemeMode::refuseForMemory(bool beforeBuild) {
   if (passedTheme_.waitsOnRefusal(loadedId_.c_str(), beforeBuild)) {
     passedTheme_.waited(loadedId_.c_str());   // its retry is a reload; the boot theme counts its waits
     dropPackage();
-    error_ = WaitingForMemory;   // messageDrawn_ is not reset: the text on the screen is this one, or the theme has drawn over it
+    error_ = FPSTR(WaitingForMemory);   // messageDrawn_ is not reset: the text on the screen is this one, or the theme has drawn over it
     retry_.wait(millis());   // attempted_ is false again: the load starts when the delay is over
     return;
   }
@@ -279,7 +285,7 @@ __attribute__((noinline)) void ThemeMode::refuseForMemory(bool beforeBuild) {
   engine_.setTheme(smalltv::Theme{}, millis());
   // The screen says why, and the refusal is kept (GET /api/themes,
   // /api/status) until a new pick, an install or a delete of this theme.
-  const char* const text = "not enough memory to run this theme";
+  const auto text = F("not enough memory to run this theme");
   error_ = text;
   refusal_ = text;
   refusedId_ = loadedId_;
@@ -335,7 +341,11 @@ __attribute__((noinline)) bool ThemeMode::checkMargin() {
 #endif
 // Accumulate only visible time. wake() discards the gap after an overlay
 // or a carousel switch. Load at most one package per loop iteration.
-__attribute__((noinline)) bool ThemeMode::prepareRotation(const ThemeRotation& rotation) {
+__attribute__((noinline)) bool ThemeMode::prepareRotation(const ThemeRotation& rotation, uint16_t slot) {
+  // One transition even when a notification spans several boundaries.
+  // The first valid clock reading anchors the schedule without a switch.
+  const bool boundary = clockSlot_ != NoSlot && slot != clockSlot_;
+  clockSlot_ = slot;
   const uint32_t now = millis();
   const bool failed = rotating_ && attempted_ && !package_;
   if (ticking_) visibleMs_ += now - lastTick_;
@@ -353,7 +363,7 @@ __attribute__((noinline)) bool ThemeMode::prepareRotation(const ThemeRotation& r
       backingOff_ = ticking_ = true;
       return false;
     }
-  } else if (rotating_ && visibleMs_ < rotation.seconds * 1000UL) {
+  } else if (rotating_ && (slot == NoSlot ? visibleMs_ < rotation.seconds * 1000UL : !boundary)) {
     ticking_ = bool(package_);
     return true;
   }
@@ -375,8 +385,18 @@ __attribute__((noinline)) bool ThemeMode::prepareRotation(const ThemeRotation& r
 // `loadedId_` together are the load state machine; everything past the load
 // block runs every call once a package is open.
 void ThemeMode::service(const Settings& s) {
+  tm t{};
+  const bool sync = s.themeRotation.enabled && s.themeRotation.sync;
+  bool valid = sync && clockNow(t);
   if (s.themeRotation.enabled) {
-    if (!prepareRotation(s.themeRotation)) {
+    // At most 8640 intervals per local day. Compare slots so a late frame
+    // still catches the boundary. The retry delay always uses millis().
+    uint16_t slot = NoSlot;
+    if (valid) {
+      const uint32_t seconds = t.tm_hour * 3600UL + t.tm_min * 60UL + t.tm_sec;
+      slot = seconds / s.themeRotation.seconds;
+    }
+    if (!prepareRotation(s.themeRotation, slot)) {
       if (!messageDrawn_) gfxMessage("THEMES", "No playable themes", C_WHITE);
       messageDrawn_ = true;
       return;
@@ -388,8 +408,8 @@ void ThemeMode::service(const Settings& s) {
   // A web request, or the buffers of its reply, can briefly hold the heap a
   // load needs; the load then waits, checked again every frame.
   const bool loadFits = ESP.getFreeHeap() >= LoadFreeHeap && platformMaxFreeBlock() >= LoadLargestBlock;
-  if (!attempted_ && !loadFits && error_ != WaitingForMemory) {
-    error_ = WaitingForMemory;
+  if (!attempted_ && !loadFits && strcmp_P(error_.c_str(), WaitingForMemory)) {
+    error_ = FPSTR(WaitingForMemory);
     messageDrawn_ = false;
   }
   // A reload that the memory check refused waits for its delay (retry_).
@@ -402,15 +422,15 @@ void ThemeMode::service(const Settings& s) {
     std::string error;
     smalltv::Theme theme;
     // After a refusal the setting no longer names the theme; say why instead.
-    if (!smalltv::validId(loadedId_.c_str())) error = refusal_.length() ? refusal_.c_str() : "Select an installed theme";
+    if (!smalltv::validId(loadedId_.c_str())) smalltv::assignFlash(error, refusal_.length() ? refusal_.c_str() : PSTR("Select an installed theme"));
     else {
       file_.reset(new ThemeFile);
-      if (!file_->open("/themes/" + loadedId_ + ".stheme")) error = "Theme file not found";
+      if (!file_->open("/themes/" + loadedId_ + ".stheme")) smalltv::assignFlash(error, PSTR("Theme file not found"));
       else {
         package_.reset(new smalltv::Package(*file_));
         if (!package_->load(theme, error)) package_.reset();
         else if (theme.id != loadedId_.c_str()) {
-          error = "Theme ID mismatch";
+          smalltv::assignFlash(error, PSTR("Theme ID mismatch"));
           package_.reset();
         }
       }
@@ -468,8 +488,7 @@ void ThemeMode::service(const Settings& s) {
     return;
   }
   refreshData(s);
-  tm t{};
-  bool valid = clockNow(t);
+  if (!sync) valid = clockNow(t);
   Panel panel;
   engine_.setLanguage(smalltv::languageFromCode(s.clock.lang.c_str()));
   auto dirty = engine_.update(millis(), valid ? &t : nullptr);
@@ -484,7 +503,7 @@ void ThemeMode::service(const Settings& s) {
   if (!smalltv::render(engine_, dirty, *package_, panel)) {
     dataRequests_.cancel();
     dataRequests_.take();
-    error_ = "Could not read theme asset";
+    error_ = F("Could not read theme asset");
     package_.reset();
     file_.reset();
     messageDrawn_ = false;

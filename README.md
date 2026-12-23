@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.21.0](https://github.com/giovi321/smalltv-mod/tree/v3.21.0).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.24.0](https://github.com/giovi321/smalltv-mod/tree/v3.24.0).
 
 [Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -10,7 +10,7 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 supports the same Russian packages through STF2 fonts. Studio V1 downloads retain the built-in font and English dates.
+The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 and later support the same Russian packages through STF2 fonts. Studio V1 downloads retain the built-in font and English dates.
 
 Standard and Eco downloads embed Pixel Classic for time and date text (firmware 3.6.0+). Nixie Tube, Flip Clock, Dot Matrix and Seven Segment keep their illustrated digits and require 3.9.0+. The [original theme artwork, layouts and Pixel Classic glyphs](themes/LICENSE.md) by [yagee](https://github.com/yagee) are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
@@ -38,7 +38,13 @@ Starting with **v3.18.1-yagee**, the device can cycle through selected clocks. R
 3. Turn on **Rotate clock themes**. Check the clocks you want and use ↑ and ↓ to put them in order.
 4. Set **Seconds per clock** from 10 to 3,600 (default 60) and press **Save settings**.
 
-The timer pauses during notifications and other carousel modes. For example, with 30 seconds per clock and a 10-second carousel slot, each clock appears for about three visits. The device keeps one package open at a time and skips clocks that fail to load. It saves the list and interval, so changing clocks requires no flash writes.
+By default, the timer pauses during notifications and other carousel modes. For example, with 30 seconds per clock and a 10-second carousel slot, each clock appears for about three visits. The device keeps one package open at a time and skips clocks that fail to load. It saves the list and interval, so changing clocks requires no flash writes.
+
+Enable **Sync to clock** to align switches to local time starting at midnight.
+With a 30-second interval, the face changes at :00 and :30. With 60 seconds,
+it changes on the minute. The first interval can be shorter. If the clock was
+hidden across several boundaries, it advances once when it returns.
+Until the device has the time, the visible-time timer applies.
 
 To remove a clock from rotation, uncheck it and save. To switch back to one clock, turn rotation off, save and choose **Use theme**.
 

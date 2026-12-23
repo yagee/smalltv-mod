@@ -130,7 +130,7 @@ class ThemeMode : public DisplayMode {
   // runs, so the web UI words this text apart from a refusal (webui.html,
   // themeNote); it matches on this exact text.
   void saveFailed() {
-    refusal_ = "could not save the selected theme";
+    refusal_ = F("could not save the selected theme");
     refusedId_ = "";
   }
   // The select request picked this theme but did not save the setting: it is
@@ -154,7 +154,9 @@ class ThemeMode : public DisplayMode {
 #endif
  private:
   void unload();
-  bool prepareRotation(const ThemeRotation& rotation);
+  bool prepareRotation(const ThemeRotation& rotation, uint16_t slot);
+  static constexpr uint16_t NoSlot = UINT16_MAX;
+  uint16_t clockSlot_ = NoSlot;
   uint32_t lastTick_ = 0, visibleMs_ = 0;
   uint16_t nextOffset_ = 0;
   uint8_t failures_ = 0;

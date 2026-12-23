@@ -8,6 +8,7 @@ struct ThemeRotation {
   String ids;
   uint16_t seconds = 60;
   bool enabled = false;
+  bool sync = false;
 
   static bool contains(const char* list, const char* id, size_t length) {
     while (*list) {
@@ -48,11 +49,13 @@ struct ThemeRotation {
       ids = list;
     }
     seconds = constrain((o["seconds"] | int(seconds)), 10, 3600);
+    sync = o["sync"] | sync;
     enabled = n >= 2 && (o["enabled"] | enabled);
   }
   void write(JsonObject o) const {
     o["ids"] = ids;
     o["seconds"] = seconds;
     o["enabled"] = enabled;
+    o["sync"] = sync;
   }
 };

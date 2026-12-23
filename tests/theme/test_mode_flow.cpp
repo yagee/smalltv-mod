@@ -93,12 +93,19 @@ void gfxMessage(const char* title, const char* msg, uint16_t) { screen.push_back
 // fetched value or a request would, so that the check after the load (and not
 // the one before the build) is what refuses.
 static bool heapFallsInTheFrame = false;
-bool clockNow(struct tm&) {
+static int localSeconds = -1;
+bool clockNow(struct tm& t) {
   if (heapFallsInTheFrame) {
     ESP.freeHeap = 3000;
     ESP.maxBlock = 2000;
   }
-  return false;
+  if (localSeconds < 0) return false;
+  t.tm_hour = localSeconds / 3600;
+  t.tm_min = localSeconds / 60 % 60;
+  t.tm_sec = localSeconds % 60;
+  t.tm_mday = 1;
+  t.tm_year = 126;
+  return true;
 }
 // A theme's data fetch, as the test wants it (ThemeDataClient.cpp is not built
 // here). It ends at once, so the frame after it collects the result. It needs
@@ -1667,6 +1674,85 @@ static void testRotation() {
   frames(100);
   CHECK(g_themeMode.runs(Light) && saves == 0);
 }
+
+static void testClockAlignedRotation() {
+  install(Other, 1, 4);
+  reset(MODE_THEME, Light);
+  auto& r = cfg.themeRotation;
+  CHECK(!r.sync);
+  r.ids = "light,other";
+  r.seconds = 30;
+  r.enabled = r.sync = true;
+  JsonDocument doc;
+  r.write(doc.to<JsonObject>());
+  ThemeRotation copy;
+  copy.read(doc.as<JsonObjectConst>());
+  CHECK(copy.enabled && copy.sync && copy.seconds == 30);
+  appInvalidate();
+  frames(100);
+  CHECK(g_themeMode.runs(Light));
+  frames(30000);  // no wall clock yet
+  CHECK(g_themeMode.runs(Other));
+  localSeconds = 29;
+  frames(100);
+  CHECK(g_themeMode.runs(Other));
+  localSeconds = 30;
+  frames(500);
+  CHECK(g_themeMode.runs(Light));
+  localSeconds = 59;
+  frames(100);
+  CHECK(g_themeMode.runs(Light));
+  localSeconds = 61;  // missed the exact second
+  frames(100);
+  CHECK(g_themeMode.runs(Other));
+  g_themeMode.wake(cfg);
+  localSeconds = 184;
+  frames(100);
+  CHECK(g_themeMode.runs(Light));
+  r.seconds = 60;
+  appInvalidate();
+  localSeconds = 86369;
+  frames(100);
+  localSeconds = 86399;
+  frames(100);
+  CHECK(g_themeMode.runs(Light));
+  localSeconds = 0;
+  frames(100);
+  CHECK(g_themeMode.runs(Other));
+  localSeconds = 30;
+  frames(100);
+  CHECK(g_themeMode.runs(Other));
+  localSeconds = 60;
+  frames(100);
+  CHECK(g_themeMode.runs(Light) && saves == 0);
+  localSeconds = -1;
+}
+
+static void testRotationReleasesPreviousTheme() {
+  install(Other, 1, 4);
+  reset(MODE_THEME, Light);
+  cfg.themeRotation.ids = "light,other";
+  cfg.themeRotation.enabled = true;
+  cfg.themeRotation.seconds = 10;
+  appInvalidate();
+  frames(100);
+  CHECK(g_themeMode.runs(Light));
+  // Warm up both packages, then compare live allocations at the same point in each cycle.
+  frames(10000);
+  CHECK(g_themeMode.runs(Other));
+  frames(10000);
+  CHECK(g_themeMode.runs(Light));
+  const long before = g_live;
+  for (int i = 0; i < 100; ++i) {
+    frames(10000);
+    CHECK(g_themeMode.runs(Other));
+    frames(10000);
+    CHECK(g_themeMode.runs(Light));
+    CHECK_EQUAL(g_live, before);
+  }
+  CHECK(saves == 0);
+}
+
 #include "test_mode_flow_location.h"
 
 static void testRotationUsesEachThemesLocationConsent() {
@@ -1777,6 +1863,8 @@ int main() {
   testAFailedFetchMakesNoBlock();
   testAChangedPackageStartsWithNoValues();
   testRotation();
+  testClockAlignedRotation();
+  testRotationReleasesPreviousTheme();
   testRotationUsesEachThemesLocationConsent();
   testALocationSourceFetchesTheFilledUrl();
   testAChangedLocationIsUsedByTheNextFetch();

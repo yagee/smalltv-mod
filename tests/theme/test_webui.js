@@ -116,6 +116,9 @@ vm.createContext(context);vm.runInContext(code,context);
   saveToast='';saveContext[save]();await new Promise(resolve=>setImmediate(resolve));
   assert.equal(saveToast,'Save failed: not enough memory',save);
  }
+ assert(html.includes('type="checkbox" id="themeSync"'));
+ assert(html.includes("sc('themeSync',!!rot.sync)"));
+ assert(html.includes("sync:gc('themeSync')"));
  // Choose two installed faces, reorder them and remove one.
  const element=()=>({children:[],set textContent(v){this.children=[]},append(...a){this.children.push(...a)},
   appendChild(e){this.children.push(e)},setAttribute(){}});

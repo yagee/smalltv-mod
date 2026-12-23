@@ -745,7 +745,7 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
   // Mode + shared HTTP/display
   root["themeId"] = s.themeId;
 #if WITH_THEME
-  if (s.themeRotation.ids.length() || s.themeRotation.seconds != 60)
+  if (s.themeRotation.ids.length() || s.themeRotation.seconds != 60 || s.themeRotation.sync)
     s.themeRotation.write(root[F("themeRotation")].to<JsonObject>());
 #endif
   root["mode"]              = (s.mode == MODE_THEME)    ? "theme"

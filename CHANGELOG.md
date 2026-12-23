@@ -1,5 +1,13 @@
 # Changelog
 
+## [v3.24.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.24.0-yagee) — 2026-12-23
+
+- Added optional **Sync to clock** for theme rotation. At 30 seconds, clocks change at :00 and :30. Existing settings keep the visible-time timer.
+- Updated the ESP8266 build to [smalltv-mod v3.24.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.24.0). The CPU now runs at 160 MHz. Theme rotation and the nine custom notification animations remain available.
+- Theme messages and HTTP routes now live in flash on ESP8266. Failed TLS connections no longer retain memory for the full TCP retry period.
+- Yahoo keeps the 512-byte TLS receive buffer until the third consecutive connection failure. Low memory can still interrupt updates ([#254](https://github.com/giovi321/smalltv-mod/issues/254)).
+- Settings exports omit secrets when the web interface has no password. Calendar events now support Hebrew text and leave room for upcoming events during long appointments.
+
 ## Clock gallery — 2026-12-22
 
 - Standard and Eco clocks now use Pixel Classic for time and date text. The gallery previews match the embedded glyphs, including the narrower colon and digit 1. Studio V1 copies retain the built-in font.
