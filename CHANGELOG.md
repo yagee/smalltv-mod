@@ -1,5 +1,13 @@
 # Changelog
 
+## [v3.25.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.25.0-yagee) — 2026-12-26
+
+- Updated to [smalltv-mod v3.25.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.25.0). Both editions now support rotation of 2–16 clocks and optional sync to local time. Existing clock lists and intervals carry over.
+- Rotation moves on after three retries when a previously loaded clock no longer fits in memory. An interrupted data request uses the failure retry delay.
+- Added the optional six-row ticker dashboard. The cash.ch ticker fetches quotes and charts together. Radar webhooks now use the TLS buffer size negotiated with their own server.
+- Kept all nine Yagee notification effects. The firmware omits empty borders in the stored ASCII cube and donut frames to save flash.
+- On ESP8266, HTTPS requests now reserve more memory for the TLS handshake. Running Home Assistant, a clock and the ticker together can cause skipped updates ([#254](https://github.com/giovi321/smalltv-mod/issues/254)).
+
 ## [v3.24.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.24.1-yagee) — 2026-12-24
 
 - Rotation keeps each data source's fetch schedule across clock changes and reordering. Fetched values are released with the face to conserve memory. A returning clock may show placeholders until the next scheduled update.

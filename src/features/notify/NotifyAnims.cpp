@@ -259,15 +259,24 @@ static uint16_t effectGlyph(int x, int y, int glyph, int light, const NotifyPixe
 
 // Each of the 36x22 cells is one glyph index, not a bitmap. No depth buffer
 // on the device: the offline projection already resolved the visible surfaces.
+// Only the inner 28x20 cells contain ink in any frame of either projection.
+static inline int projectionCell(int x, int y) {
+  const int col = x / 6 - AsciiLeft, row = y / 8 - AsciiTop;
+  if (col < 0 || col >= AsciiCols || row < 0 || row >= AsciiRows) return -1;
+  return row * AsciiCols + col;
+}
+
 static uint16_t pxDonut(int x, int y, const NotifyPixelCtx& c) {
-  const int i = y / 8 * 36 + x / 6;
+  const int i = projectionCell(x, y);
+  if (i < 0) return c.bg;
   const uint8_t pair = pgm_read_byte(&donutCells[c.frame][i / 2]);
   const int glyph = (pair >> (4 * (i % 2))) & 15;
   return effectGlyph(x % 6, y % 8, glyph, 6 + glyph, c);
 }
 
 static uint16_t pxCube(int x, int y, const NotifyPixelCtx& c) {
-  const int i = y / 8 * 36 + x / 6;
+  const int i = projectionCell(x, y);
+  if (i < 0) return c.bg;
   const uint8_t group = pgm_read_byte(&cubeCells[c.frame][i / 4]);
   const int level = (group >> (2 * (i % 4))) & 3;
   return effectGlyph(x % 6, y % 8, level == 3 ? 10 : level == 2 ? 8 : level, 4 + 4 * level, c);

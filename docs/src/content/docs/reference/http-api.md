@@ -39,6 +39,22 @@ The settings page talks to the device through a small JSON API over plain HTTP, 
 | `POST /api/ha/clear` | Wipes every Home Assistant screen from the device and deletes the broker's retained copies: `{"ok":true,"cleared":N,"broker":<bool>}` |
 | `GET /api/themes`, `POST /api/themes/install`, `/select`, `/delete`, `/location` | Theme packages, see [Theme clocks](/smalltv-mod/features/themes/#http-api) |
 
+## Clock rotation settings
+
+On builds with theme support, send a partial update to `POST /api/config`.
+For example, after installing both packages, this sets a 30-second
+[rotation](/smalltv-mod/features/theme-rotation/) aligned to local time.
+
+```json
+{"themeRotation":{"enabled":true,"ids":"pixel-room,terminal-ops","seconds":30,"sync":true}}
+```
+
+The `ids` string lists up to 16 distinct package IDs in display order,
+separated by commas. Rotation requires at least two IDs. Use an integer
+from 10 to 3600 for `seconds` and booleans for `enabled` and `sync`.
+Invalid rotation settings return HTTP 400 with an `error` message and
+leave the settings unchanged. The same validation applies to imports.
+
 ## The status reply
 
 `GET /api/status` is written in 128-byte pieces as the values are read, so it goes out chunked. An HTTP/1.0 client gets plain JSON that ends when the connection closes. A client that stops reading has its connection dropped (v3.10.0 or later). Members marked "when set" are left out otherwise.
@@ -61,7 +77,7 @@ The settings page talks to the device through a small JSON API over plain HTTP, 
 | `wg` | The tunnel: `compiledIn`, `enabled`, `up`, `held`, `badConfig`, and in a build with the client `stage`, `attempts`, `endpointIp` and `lastHandshake` (Unix time) |
 | `lastCrash` | When a record exists (ESP8266, v3.5.0 or later): `reason`, `fw`, the registers `exccause`, `epc` and `addr` when the chip recorded them, and `uptime` in seconds. From v3.13.0 also `heap`, `maxBlock`, `failSize`, `failAddr`, `lowHeap`, `lowBlk`, `trace` and `more`, each left out when not measured. See [Troubleshooting](/smalltv-mod/manual/troubleshooting/#the-screen-shows-crash) |
 | `fetchRefused`, `fetchLast` | Builds with theme clocks, once a theme data fetch has ended: fetches refused for memory since boot, and how the last one ended (`ok`, `refused`, `failed`, `nolocation` or `noconsent`) |
-| `tlsGate` | Once an HTTPS fetch has checked the heap (ticker, Claude usage, GitHub update): `free` and `block`, the free heap and largest block that check saw, and `skipped`, the fetches it skipped for memory since boot. A fetch starts only when the free heap covers its receive buffer, 15,700 bytes for the handshake and 5,120 bytes left for the WiFi SDK, and the largest block holds 6,400 bytes (16,000 for cash.ch) |
+| `tlsGate` | Once an HTTPS fetch has checked the heap (ticker, Claude usage, GitHub update): `free` and `block`, the free heap and largest block that check saw, and `skipped`, the fetches it skipped for memory since boot. A fetch starts only when the free heap covers its receive buffer, 17,000 bytes for the handshake and 5,120 bytes left for the WiFi SDK, and the largest block holds 6,900 bytes (16,000 for cash.ch) |
 | `lowHeap`, `lowBlk` | ESP8266 only: the lowest free heap and the lowest largest block since boot or the last `POST /api/crash/clear`, the same values a crash record would hold, but live. Reading the status does not reset them. A key is left out until it has a sample |
 | `uploadHeap`, `uploadBlk` | ESP8266 builds with themes, once an install has reached validation: the free heap and the largest block at the start of the package's validation, after the running theme was released. Any install that reaches validation sets them, a rejected one included (the reading is taken before the package is checked); a request that staged no package leaves them as they were |
 | `tickers` | One entry per ticker: `symbol`, `valid`, `error`, `retryIn` (seconds to the next attempt) after a failure, `reason` (`not enough memory for HTTPS`) when the failure is a skip for memory, and `price`, `changePct` and `basis` (`range` or `day`) once there is data |

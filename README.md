@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Choose a single clock or [rotate your favorite themes](#rotate-clock-themes) on a timer. This edition builds on [giovi321/smalltv-mod v3.24.0](https://github.com/giovi321/smalltv-mod/tree/v3.24.0).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition adds nine notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.25.0](https://github.com/giovi321/smalltv-mod/tree/v3.25.0).
 
 [Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -27,11 +27,11 @@ Standard and Eco downloads embed Pixel Classic for time and date text (firmware 
 {"type":"done","anim":"matrix","color":"#00ff41","title":"CODEX","label":"Task finished","ttl":8}
 ```
 
-The nine additional names are `codex`, `openai`, `openai_ascii`, `aperture`, `donut`, `ascii_cube`, `blackhole`, `matrix` and `reactor`. Omit `anim` to keep the original preset.
+The nine additional Yagee Edition names are `codex`, `openai`, `openai_ascii`, `aperture`, `donut`, `ascii_cube`, `blackhole`, `matrix` and `reactor`. Omit `anim` to keep the original preset.
 
 ## Rotate clock themes
 
-Starting with **v3.18.1-yagee**, the device can cycle through selected clocks. Rotation is off by default.
+Both [upstream smalltv-mod v3.25.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.25.0) and Yagee Edition support rotation of 2–16 installed clocks. Rotation is off by default. Yagee Edition first included rotation in v3.18.1-yagee.
 
 1. In the device web interface, open **Display → Theme clocks** and install at least two `.stheme` packages.
 2. Choose **Theme clock** as the display mode, or enable **Theme clock** in **Carousel**.
@@ -46,7 +46,9 @@ it changes on the minute. The first interval can be shorter. If the clock was
 hidden across several boundaries, it advances once when it returns.
 Until the device has the time, the visible-time timer applies.
 
-From **v3.24.1-yagee**, switching clocks preserves the next fetch time for each dynamic source. Only the current face holds its values. A returning face may show placeholders until its next update. A clock that previously passed the memory check waits five seconds before retrying if memory runs low.
+Switching clocks preserves the next fetch time for each dynamic source. Only the current face holds its values. A returning face may show placeholders until its next update. If a previously loaded clock runs short of memory, the device retries up to three times at five-second intervals before moving on.
+
+Theme files share storage with rain radar frames. Check free space if the rain radar reports `storage full`. Removing an unused theme can make room for the radar.
 
 To remove a clock from rotation, uncheck it and save. To switch back to one clock, turn rotation off, save and choose **Use theme**.
 
