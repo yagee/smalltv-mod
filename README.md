@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition adds nine notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.25.0](https://github.com/giovi321/smalltv-mod/tree/v3.25.0).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition adds nine notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.26.1](https://github.com/giovi321/smalltv-mod/tree/v3.26.1).
 
 [Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 

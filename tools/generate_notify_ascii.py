@@ -26,28 +26,44 @@ def project(frame, cube):
 
     def point(x, y, z, level):
         x, y, z = rotate(x, y, z)
-        scale = (44 if cube else 55) / (1 - 0.13 * z)
+        scale = 55 / (1 - 0.13 * z)
         col = int(WIDTH / 2 + x * scale / 6)
         row = int(HEIGHT / 2 + y * scale / 8)
         if 0 <= col < WIDTH and 0 <= row < HEIGHT:
             index = row * WIDTH + col
             if z > depth[index]:
                 depth[index] = z
-                cells[index] = level if not cube else (1 if level == 1 else 2 + (z > 0))
+                cells[index] = level
 
     if cube:
-        for i in range(-48, 49):
-            x = i / 48
+        # Camera at (0, 0, 1/0.13) in cube coordinates, scaled by 0.13.
+        # Keep all twelve edges. Dim those behind both adjacent faces.
+        camera = (sa * cb, sb, ca * cb)
+
+        def vertex(coords):
+            x, y, z = rotate(*coords)
+            scale = 44 / (1 - 0.13 * z)
+            return int(WIDTH / 2 + x * scale / 6), int(HEIGHT / 2 + y * scale / 8)
+
+        for axis in range(3):
+            u, v = (axis + 1) % 3, (axis + 2) % 3
             for side in (-1, 1):
                 for edge in (-1, 1):
-                    point(x, side, edge, 2)
-                    point(side, x, edge, 2)
-                    point(side, edge, x, 2)
-                if i % 6 == 0:
-                    point(x, 0, side, 1)
-                    point(0, x, side, 1)
-                    point(side, 0, x, 1)
-                    point(side, x, 0, 1)
+                    face_u = side * camera[u] > 0.13
+                    face_v = edge * camera[v] > 0.13
+                    coords = [-1] * 3
+                    coords[u], coords[v] = side, edge
+                    x0, y0 = vertex(coords)
+                    coords[axis] = 1
+                    x1, y1 = vertex(coords)
+                    # One glyph per step along the longer projected axis.
+                    steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+                    level = 3 if face_u or face_v else 2
+                    for i in range(steps + 1):
+                        x = round(x0 + (x1 - x0) * i / steps)
+                        y = round(y0 + (y1 - y0) * i / steps)
+                        pos = y * WIDTH + x
+                        cells[pos] = max(cells[pos], level)
     else:
         for i in range(160):
             u = tau * i / 160

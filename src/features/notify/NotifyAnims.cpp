@@ -221,14 +221,6 @@ static const char apertureBlades[][34] PROGMEM = {
 };
 
 static uint16_t pxAperture(int x, int y, const NotifyPixelCtx& c) {
-  // A stationary >_ prompt in the opening.
-  const int dx = x - c.w / 2, dy = y - c.h / 2;
-  if (abs(dx) < 22 && abs(dy) < 14) {
-    const bool chevron = abs(dy) <= 11 && abs(dx + 5 + abs(dy)) <= 3;
-    const bool cursor = dx >= 2 && dx <= 19 && dy >= 8 && dy <= 12;
-    return chevron || cursor ? c.accent : c.bg;
-  }
-
   x /= c.u;
   y /= c.u;
   const int col = x % 5, row = y % 6;
@@ -279,25 +271,30 @@ static uint16_t pxCube(int x, int y, const NotifyPixelCtx& c) {
   if (i < 0) return c.bg;
   const uint8_t group = pgm_read_byte(&cubeCells[c.frame][i / 4]);
   const int level = (group >> (2 * (i % 4))) & 3;
-  return effectGlyph(x % 6, y % 8, level == 3 ? 10 : level == 2 ? 8 : level, 4 + 4 * level, c);
+  const int light = level == 2 ? 9 : 4 + 4 * level;
+  return effectGlyph(x % 6, y % 8, level == 3 ? 10 : level == 2 ? 8 : level, light, c);
 }
 
 static uint16_t pxMatrix(int x, int y, const NotifyPixelCtx& c) {
-  const int dx = x - c.w / 2, dy = y - c.h / 2;
-  if (abs(dx) < 40 && abs(dy) < 30) {
-    const bool prompt = abs(dy) <= 16 && abs(dx + 5 + abs(dy)) <= 4;
-    const bool cursor = dx >= 4 && dx <= 29 && dy >= 11 && dy <= 17 && c.frame % 12 < 8;
-    return prompt || cursor ? c.accent : c.bg;
-  }
-
-  // A 240 px wrap lets each speed complete an integer number of passes.
-  const int col = x / 8;
-  const int head = (col * 73 + c.frame * (5 + 5 * (col % 3))) % 240;
-  const int age = (head + 240 - y) % 240;
+  // Independent offsets break the repeating diagonals. Each stream wraps
+  // once or twice in 48 frames, so the loop never resets a falling glyph.
+  static const uint8_t offsets[] PROGMEM = {
+    234,186,58,3,137,11,109,92,221,139,172,237,25,78,
+    226,55,100,69,108,181,211,226,36,21,183,230,68,148
+  };
+  static const uint8_t speeds[] PROGMEM = {
+    14,6,10,6,5,10,5,12,14,12,14,10,6,7,
+    10,7,5,7,10,14,6,5,7,10,12,6,10,5
+  };
+  const int col = x / (8 * c.u);
+  const int offset = pgm_read_byte(&offsets[col]);
+  const int speed = pgm_read_byte(&speeds[col]);
+  const int wrap = speed * (speed < 10 ? 48 : 24);
+  const int age = (offset + c.frame * speed + wrap - y / c.u) % wrap;
   if (age >= 120) return c.bg;
-  static const uint8_t symbols[] PROGMEM = {11,12,8,13,14,15,9,5,7,4};
+  static const uint8_t symbols[] PROGMEM = {11,12,8,13,14,15,9,5,7,4,12,5,11,14,9,8};
   const int slot = age / 10;
-  const int glyph = pgm_read_byte(&symbols[(col * 13 + slot + c.frame / 3) % 10]);
+  const int glyph = pgm_read_byte(&symbols[(offset + slot + (c.frame + offset) / 3) & 15]);
   return effectGlyph(x % 8, 9 - age % 10, glyph, ((12 - slot) * (12 - slot) + 8) / 9, c);
 }
 

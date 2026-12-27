@@ -1,5 +1,12 @@
 # Changelog
 
+## [v3.26.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.26.1-yagee) — 2026-12-27
+
+- Updated Yagee Edition to [smalltv-mod v3.26.1](https://github.com/giovi321/smalltv-mod/releases/tag/v3.26.1). The ESP8266 keeps its 32 KB flash cache for animated clocks.
+- The device now restarts if the main loop stalls for 60 seconds outside an update or upload, or if free memory stays below 4 KB for two minutes. The Status tab shows the reason.
+- Compressed the settings page with Zopfli to save flash space.
+- Staggered the falling characters in Matrix and darkened the rear edges of ASCII Cube. Removed the terminal prompt from Matrix and Aperture.
+
 ## [v3.25.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.25.0-yagee) — 2026-12-26
 
 - Updated to [smalltv-mod v3.25.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.25.0). Both editions now support rotation of 2–16 clocks and optional sync to local time. Existing clock lists and intervals carry over.
