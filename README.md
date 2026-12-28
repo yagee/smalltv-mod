@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition includes nine extra notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.27.0](https://github.com/giovi321/smalltv-mod/tree/v3.27.0).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition includes nine extra notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.28.0](https://github.com/giovi321/smalltv-mod/tree/v3.28.0).
 
 [Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -37,6 +37,10 @@ In [Animation studio](https://yagee.github.io/smalltv-mod/#animations), select a
 If you installed one of these files on standard smalltv-mod, remove it before switching to Yagee Edition to free the slot.
 
 Copy the matching JSON or cURL command from the gallery. The nine names are `codex`, `openai`, `openai_ascii`, `aperture`, `donut`, `ascii_cube`, `blackhole`, `matrix` and `reactor`. Omit `anim` to keep the original preset.
+
+## Warm colours at night
+
+In **Display → Clock & night mode**, set a night schedule and enable **Warm colours at night (less blue)**. Save the settings. The tint is off by default. It reduces blue across the screen while the schedule is active and restores the original colours when the window ends. Set colour order and inversion for your panel first. After a restart, night mode waits for a fresh time sync.
 
 ## Rotate clock themes
 

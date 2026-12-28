@@ -1,5 +1,10 @@
 # Changelog
 
+## [v3.28.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.28.0-yagee) — 2026-12-29
+
+- Added optional warm colours to the night schedule from [smalltv-mod v3.28.0](https://github.com/giovi321/smalltv-mod/tree/v3.28.0). Enable **Warm colours at night (less blue)** under **Display → Clock & night mode**. The tint is off by default ([#168](https://github.com/giovi321/smalltv-mod/pull/168)).
+- Included the [v3.27.1 fix](https://github.com/giovi321/smalltv-mod/pull/293) for Yahoo and cash.ch tickers with Home Assistant connected. On ESP8266, the firmware can free 5,792 bytes of Home Assistant screen data for HTTPS while another page is visible and reload the screens when the page returns.
+
 ## [v3.27.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.27.0-yagee) — 2026-12-28
 
 - Updated the standard ESP8266 build to [smalltv-mod v3.27.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.27.0). Install one additional notification animation under **System → Notification animation**. The nine Yagee effects and existing presets remain available.
