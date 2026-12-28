@@ -34,7 +34,7 @@
 <a href="#themes" class="btn primary">Browse clocks <svg><use href="#arrow"/></svg></a>
 <button id="install" class="btn">How to install</button>
 </div>
-<small>Want custom notifications? <a href="#firmware">Explore Yagee Edition ↗</a></small>
+<small>Want custom notifications? <a href="#animations">Browse animations ↗</a></small>
 </div>
 <div class="showcase">
 <button id="device" aria-label="Enlarge featured clock"><canvas width="240" height="240" id="featured"></canvas><i></i></button>
@@ -82,17 +82,26 @@
 <div class="eyebrow" id="builderTag">Notifications</div>
 <div class="row"><h2 id="builderHeading">Animation studio</h2><button id="pause">Pause previews</button></div>
 <p id="builderNote"></p>
-<p class="firmware-note">Built-in animations work with standard smalltv-mod. Custom animations require <a href="#firmware">Yagee Edition firmware ↗</a> on your device.</p>
+<p class="firmware-note">Install one custom animation at a time on smalltv-mod 3.27.0+. <a href="#firmware">Yagee Edition</a> includes all nine.</p>
 <div class="workbench">
 <form id="settings">
 <div class="animation-choice">
 <label>Animation<select id="anim" aria-describedby="animationSupport">
-<optgroup id="editionOptions" label="Yagee Edition"></optgroup>
+<optgroup id="editionOptions" label="Downloadable animations"></optgroup>
 <optgroup id="builtinOptions" label="Built-in"></optgroup>
 </select></label>
 <div id="animationSupport" role="status" aria-atomic="true">
-<span id="customSupport" hidden><b>Custom</b> Requires Yagee Edition</span>
+<span id="customSupport" hidden><b>Custom</b> Included in Yagee Edition</span>
 <span id="builtinSupport" hidden><b>Built-in</b> Works with standard smalltv-mod</span>
+</div>
+<div id="animationFiles" hidden>
+<a class="btn primary" id="animationDownload" download><svg aria-hidden="true"><use href="#download"/></svg><span></span></a>
+<small id="animationSize"></small>
+<details><summary>How to install</summary>
+<p>On smalltv-mod 3.27.0 or later, open <b>System → Notification animation</b>. Wait for any active notification to finish. If the slot is occupied, remove the previous animation first.</p>
+<p>Select the downloaded <code>.sanim</code> file, click <b>Install</b>, then send the request below. The file stays installed after a reboot.</p>
+<p>On Yagee Edition, send the request directly. These names are reserved for the included animations.</p>
+</details>
 </div>
 </div>
 <div class="pair"><div class="color-field">
@@ -114,7 +123,9 @@
 <div class="snippet"><button data-copy="curl">Copy cURL</button><pre id="curl"></pre></div>
 </div>
 <div id="gallery">
-<h3>Yagee Edition</h3><div class="grid" id="effects"></div>
+<div class="row"><h3>Downloadable animations</h3>
+<a class="btn" href="downloads/animations.zip" download><svg aria-hidden="true"><use href="#download"/></svg>Download all 9 (.zip)</a></div>
+<div class="grid" id="effects"></div>
 <h3>Built-in</h3><div class="grid" id="builtinEffects"></div>
 </div>
 <div id="reference">
@@ -128,12 +139,12 @@
 <section id="firmware" class="section" hidden>
 <div class="eyebrow">Yagee Edition</div>
 <h2>Yagee Edition firmware</h2>
-<p>Yagee Edition adds nine notification animations to smalltv-mod, including Codex, OpenAI and ASCII effects. <a href="#animations">Try the animation studio →</a></p>
+<p>Yagee Edition has nine built-in extras, including Codex, OpenAI and ASCII effects. The install slot stays available for another animation with a unique name. <a href="#animations">Try the animation studio →</a></p>
 <p>The gallery works with upstream smalltv-mod. Yagee Edition v@@VERSION@@ supports all seven clock languages. For Russian dates, select Russian before downloading a theme and set Clock language to Russian on your SmallTV.</p>
 <p>For the GeekMagic SmallTV with an ESP8266, ESP-12F module, 4 MB flash and a 240 × 240 display. Check your board before installing. ESP32 devices need a different image.</p>
 <div class="panel">
 <h3>v@@VERSION@@</h3>
-<p>Based on smalltv-mod v3.26.1. Both editions support clock rotation, local time sync and the six-row ticker dashboard.</p>
+<p>Based on smalltv-mod v@@UPSTREAM@@. Both editions support clock rotation, local time sync and the six-row ticker dashboard.</p>
 <p>Standard build · firmware.bin · @@SIZE@@ bytes</p>
 <div class="actions"><a class="btn primary binary" href="https://github.com/yagee/smalltv-mod/releases/download/v@@VERSION@@/firmware.bin" download><svg><use href="#download"/></svg>Download firmware</a>
 <a class="btn" href="https://github.com/yagee/smalltv-mod/releases">All releases ↗</a></div>

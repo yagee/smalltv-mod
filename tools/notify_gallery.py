@@ -12,6 +12,8 @@ import tempfile
 
 from PIL import Image
 
+import notify_sanim
+
 NAMES = ['codex', 'openai', 'openai_ascii', 'aperture', 'donut', 'ascii_cube',
          'blackhole', 'matrix', 'reactor']
 
@@ -59,7 +61,7 @@ int main(int argc, char **argv) {
 '''
 
 
-def atlas(exe, name, height=181):
+def atlas(exe, name, height=181, packages=None):
     header, timing, colors, data = subprocess.check_output([exe, name, str(height)]).split(b'\n', 3)
     w, h, frames, scale = map(int, header.split())
     holds = list(map(int, timing.split()))
@@ -70,9 +72,15 @@ def atlas(exe, name, height=181):
         extra['scale'] = scale
     # Four columns keep each atlas below mobile browsers' canvas limits.
     image = Image.new('L', (4*w, ((frames+3)//4)*h))
+    pictures = []
     for i in range(frames):
         frame = Image.frombytes('L', (w, h), data[i*w*h:(i+1)*w*h])
         image.paste(frame, (i%4*w, i//4*h))
+        pictures.append(frame)
+    if packages is not None:
+        package = notify_sanim.encode(name, pictures, holds[0])
+        (packages / (name + '.sanim')).write_bytes(package)
+        extra['bytes'] = len(package)
     out = io.BytesIO()
     image.save(out, 'PNG', optimize=True)
     return dict(w=w, h=h, frames=frames, period=holds[0], **extra,
@@ -82,14 +90,20 @@ def atlas(exe, name, height=181):
 def generate(output):
     with tempfile.TemporaryDirectory() as temp:
         exe = Path(temp) / 'render'
-        subprocess.run([
+        compiler = [
             'c++', '-std=c++11', '-O2', '-DSMALLTV_ESP8266', '-DSMALLTV_FAMILY_ESP8266',
             '-include', 'tests/notify/shim/host_notify.h', '-Itests/notify/shim',
             '-Itests/fuzz/shim', '-Isrc', '-Isrc/features/notify',
             '-I.pio/libdeps/smalltv/ArduinoJson/src', 'src/features/notify/NotifyAnims.cpp',
-            '-x', 'c++', '-', '-o', exe
-        ], input=RENDERER, text=True, check=True)
-        entries = {name: atlas(exe, name) for name in NAMES}
+        ]
+        subprocess.run(compiler + ['-x', 'c++', '-', '-o', exe],
+                       input=RENDERER, text=True, check=True)
+        packages = output.parent / 'animations'
+        packages.mkdir(exist_ok=True)
+        entries = {name: atlas(exe, name, packages=packages) for name in NAMES}
+        check = Path(temp) / 'check'
+        subprocess.run(compiler + ['tests/notify/check_gallery.cpp', '-o', check], check=True)
+        subprocess.run([check] + [packages / (n + '.sanim') for n in NAMES], check=True)
         for name in BUILT_IN:
             entries[name] = dict(atlas(exe, name), builtin=True, single=atlas(exe, name, 210))
     output.write_text(

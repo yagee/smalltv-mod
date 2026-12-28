@@ -48,6 +48,7 @@ Open-source firmware for the GeekMagic SmallTV, a desk cube with a 1.54" colour 
 
 ## Features
 
+- [AxeOS miner](https://giovi321.github.io/smalltv-mod/features/miner/) shows the 10-minute hashrate, temperatures, power, pool latency and rejected share percentage from a local AxeOS-compatible miner.
 - [Stock and crypto ticker](https://giovi321.github.io/smalltv-mod/features/ticker/): price, change and a sparkline for up to 8 symbols, from Yahoo Finance, cash.ch or your own webhook, with an optional portfolio P/L page
 - [Claude usage meter](https://giovi321.github.io/smalltv-mod/features/usage/): your 5-hour and 7-day usage with reset countdowns and an animated mascot, sent by [clawdmeter-daemon](https://github.com/giovi321/clawdmeter-daemon) on your PC
 - [Plane radar](https://giovi321.github.io/smalltv-mod/features/radar/): nearby aircraft on a scope centred on you, from adsb.fi, adsb.lol, a local ADS-B receiver or a webhook. On the ESP8266 the public feeds need a [relay](https://giovi321.github.io/smalltv-mod/features/radar-relay/) ([#140](https://github.com/giovi321/smalltv-mod/issues/140)), and 3.14.1 or later
@@ -57,6 +58,7 @@ Open-source firmware for the GeekMagic SmallTV, a desk cube with a 1.54" colour 
 - [Theme clocks](https://giovi321.github.io/smalltv-mod/features/themes/): installable `.stheme` clock faces, designed in [SmallTV Studio](https://giovi321.github.io/smalltv-studio/)
 - [Clock theme rotation](https://giovi321.github.io/smalltv-mod/features/theme-rotation/) lets you switch faces on a timer or in sync with local time.
 - [Notifications](https://giovi321.github.io/smalltv-mod/features/notify/): one HTTP request puts a message on the screen for a few seconds
+- [Install a notification animation](https://giovi321.github.io/smalltv-mod/features/notification-packs/) to use a custom pixel or ASCII effect with `POST /api/notify`.
 - [Sunrise and sunset brightness](https://giovi321.github.io/smalltv-mod/features/sun/), a night schedule, an optional web password, and a [WireGuard tunnel](https://giovi321.github.io/smalltv-mod/features/wireguard/) on the ESP32 boards
 
 Not every image has every feature. The lean ESP8266 image, for example, leaves out Home Assistant screens, the usage meter and theme clocks for more heap. See [Which release file to download](https://giovi321.github.io/smalltv-mod/reference/release-assets/).

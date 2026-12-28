@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.27.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.27.0-yagee) — 2026-12-28
+
+- Updated the standard ESP8266 build to [smalltv-mod v3.27.0](https://github.com/giovi321/smalltv-mod/releases/tag/v3.27.0). Install one additional notification animation under **System → Notification animation**. The nine Yagee effects and existing presets remain available.
+- Added individual `.sanim` downloads, a ZIP with all nine effects and installation instructions to Animation studio. Standard smalltv-mod 3.27.0 and later can use any one of these files at a time.
+- Stored repeated groups of ASCII donut and cube glyphs in flash once, preserving every frame and its timing.
+
 ## [v3.26.1-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.26.1-yagee) — 2026-12-27
 
 - Updated Yagee Edition to [smalltv-mod v3.26.1](https://github.com/giovi321/smalltv-mod/releases/tag/v3.26.1). The ESP8266 keeps its 32 KB flash cache for animated clocks.

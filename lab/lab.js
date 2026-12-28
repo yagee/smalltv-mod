@@ -517,6 +517,14 @@ function updateRequest(){
  const builtin=!!notifications[name].builtin;
  $('customSupport').hidden=builtin;
  $('builtinSupport').hidden=!builtin;
+ $('animationFiles').hidden=builtin;
+ if(!builtin){
+  const link=$('animationDownload');
+  link.download=name+'.sanim';
+  link.href='animations/'+link.download;
+  link.querySelector('span').textContent='Download '+link.download;
+  $('animationSize').textContent=Math.ceil(notifications[name].bytes/1024)+' KiB';
+ }
  const custom=$('customColor').checked;
  const title=$('titleText').value,label=$('labelText').value;
  payload={type:$('preset').value,anim:name};

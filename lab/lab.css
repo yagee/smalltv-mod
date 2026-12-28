@@ -93,8 +93,12 @@ form{display:grid;gap:16px}
 #animationSupport{margin-top:8px;font-size:13px;color:#ccd5cf}
 #animationSupport span{display:flex;align-items:center;gap:8px}
 #animationSupport b{padding:2px 8px;border-radius:5px;font-size:12px;white-space:nowrap}
-#customSupport b{background:#382b14;color:#ffca70}
-#builtinSupport b{background:#15311e;color:var(--green)}
+#animationFiles{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:12px}
+#animationFiles .btn{padding:9px 12px;overflow-wrap:anywhere}
+#animationFiles details{padding:0;border:none;margin:0;font-size:14px;flex-basis:100%}
+#animationFiles summary{color:var(--green)}
+#animationFiles p{margin:8px 0 0}
+#customSupport b,#builtinSupport b{background:#15311e;color:var(--green)}
 label{display:grid;gap:6px;color:#ccd5cf;min-width:0;font-size:14px}
 input,select,.color{width:100%;min-width:0;background:#0d100e;padding:10px;font:14px var(--mono);height:42px}
 .color-field{display:grid;gap:6px;justify-items:start;min-width:0}

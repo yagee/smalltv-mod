@@ -15,6 +15,9 @@
 #include "StatusJson.h"
 #include "TlsGate.h"
 #include "IramHeap.h"
+#if WITH_MINER
+#include "features/miner/MinerMode.h"
+#endif
 #include "Net.h"
 #include "Gfx.h"
 #include "OtaUpdate.h"
@@ -35,6 +38,7 @@
 #endif
 #if WITH_NOTIFY
 #include "NotifyMode.h"
+#include "NotifyPack.h"
 #endif
 #include "Clock.h"
 #include "WgClient.h"
@@ -312,9 +316,13 @@ static void handleGetConfig() {
   feat["usage"]  = (bool)WITH_USAGE;
   feat["radar"]  = (bool)WITH_RADAR;
   feat["rain"]   = (bool)WITH_RAIN;
+  feat["miner"] = (bool)WITH_MINER;
   feat["calendar"] = (bool)WITH_CALENDAR;
   feat["ha"]     = (bool)WITH_HA;
   feat["theme"]  = (bool)WITH_THEME;
+#if WITH_NOTIFY
+  root["notifyAnimation"] = notifyPack::installed.id;
+#endif
   // WireGuard is a per-chip decision rather than a per-feature one: it is
   // compiled only where the image has room for it (the ESP32-C2 build).
 #if defined(SMALLTV_WIREGUARD)
@@ -402,6 +410,23 @@ static smalltv::StatusTicker statusTicker(size_t i) {
 __attribute__((noinline)) static void statusFetch(smalltv::PieceWriter<128>& out) {
   const smalltv::FetchStats& stats = themeFetchStats();
   smalltv::writeStatusFetch(out, stats.refused, stats.last);
+}
+#endif
+#if WITH_MINER
+__attribute__((noinline)) static void statusMiner(smalltv::PieceWriter<128>& out) {
+  const auto& m = g_minerMode.stats();
+  if (m.attempts) {
+    using smalltv::statusout::member;
+    member(out, PSTR(",\"miner\":{\"attempts\":"), m.attempts);
+    member(out, PSTR(",\"successes\":"), m.successes);
+    member(out, PSTR(",\"http\":"), m.http);
+    member(out, PSTR(",\"bytes\":"), m.bytes);
+    member(out, PSTR(",\"ms\":"), m.elapsed);
+    member(out, PSTR(",\"heapBefore\":"), m.heap);
+    if (m.successes) member(out, PSTR(",\"ageSec\":"), (millis()-m.lastGood)/1000UL);
+    member(out, PSTR(",\"error\":"), g_minerMode.error());
+    smalltv::jsonout::raw(out, PSTR("}"));
+  }
 }
 #endif
 // The TLS gate keys (TlsGate.h); a sibling for the same reason as statusFetch.
@@ -494,6 +519,9 @@ static void handleStatus() {
   statusFetch(out);
 #endif
   statusTls(out);
+#if WITH_MINER
+  statusMiner(out);
+#endif
 #if defined(SMALLTV_ESP8266)
   statusReadings(out);
 #endif
@@ -948,6 +976,125 @@ static void handleActivity() {
 // send credentials, and taking over the whole screen is not something to leave
 // open on a device you deliberately locked.
 #if WITH_NOTIFY
+namespace notifyPack {
+static UploadLatch latch;
+static File staging;
+static bool started, ended;
+static size_t received, budget;
+static int failure;
+
+bool room() {
+#if WITH_THEME
+  return ESP.getFreeHeap() >= ThemeMode::ValidateFreeHeap &&
+         platformMaxFreeBlock() >= ThemeMode::ValidateLargestBlock;
+#else
+  return ESP.getFreeHeap() >= 5120 && platformMaxFreeBlock() >= 1536;
+#endif
+}
+
+static size_t available() {
+#if defined(SMALLTV_FAMILY_ESP8266)
+  FSInfo info;
+  if (!LittleFS.info(info)) return 0;
+  if (info.usedBytes >= info.totalBytes) return 0;
+  size_t free = info.totalBytes - info.usedBytes;
+  const size_t block = info.blockSize ? info.blockSize : 8192;
+#else
+  const size_t total = LittleFS.totalBytes(), used = LittleFS.usedBytes();
+  if (used >= total) return 0;
+  size_t free = total - used;
+  const size_t block = 4096;
+#endif
+  const size_t reserve = std::max<size_t>(16384, settingsStoredSize() + 4096);
+  return free <= reserve ? 0 : std::min<size_t>(MaxBytes, (free - reserve) / block * block);
+}
+
+// A request can end without UPLOAD_FILE_ABORTED or the final handler.
+static void resetUpload() {
+  if (started) {
+    staging.close();
+    if (latch.allows()) LittleFS.remove(Stage);
+  }
+  latch.abort();
+  started = ended = false;
+  received = budget = failure = 0;
+}
+
+static void upload() {
+  if (!server.uploadInProgress()) return;
+  HTTPUpload& part = server.upload();
+  if (part.status == UPLOAD_FILE_START) {
+    if (started) { failure = 400; return; }
+    started = true;
+    latch.start(guardAllowed() && (!S->auth.pass.length() || loginOk()));
+    if (!latch.allows()) return;
+    if (g_notifyMode.active() || LittleFS.exists(Path)) { failure = 409; return; }
+#if WITH_THEME
+    g_themeMode.release(UINT32_MAX);
+#endif
+    if (!room()) { failure = 503; return; }
+    budget = available();
+    if (budget < sizeof(Header) + 3) { failure = 507; return; }
+    staging = LittleFS.open(Stage, "w");
+    if (!staging) failure = 507;
+    return;
+  }
+  if (!latch.allows() || failure) return;
+  if (part.status == UPLOAD_FILE_WRITE && !ended) {
+    if (part.currentSize > budget - received) { failure = 413; return; }
+    if (staging.write(part.buf, part.currentSize) != part.currentSize) { failure = 507; return; }
+    received += part.currentSize;
+  } else if (part.status == UPLOAD_FILE_END && !ended) {
+    staging.close();
+    ended = true;
+    if (received != part.totalSize) failure = 400;
+  } else failure = 400;
+}
+
+static void setInstalled(const Header& header) {
+  installed = header;
+#if WITH_THEME
+  themeWebStorageChanged();
+#endif
+}
+
+static void finish() {
+  if (!latch.allows()) {
+    if (requireAuth()) server.send_P(400, "text/plain", PSTR("Expected multipart upload"));
+    return;
+  }
+  staging.close();
+  Header next;
+  if (!failure && !ended) failure = 400;
+  if (!failure && !room()) failure = 503;
+  if (!failure && !load(Stage, next)) failure = 400;
+  if (!failure && !LittleFS.rename(Stage, Path)) failure = 507;
+  if (!failure) setInstalled(next);
+  const int code = failure;
+  resetUpload();
+  if (code) server.send_P(code, "text/plain", code == 409 ? PSTR("Busy or slot occupied") :
+      code == 503 ? PSTR("Low memory") : code == 507 ? PSTR("Storage full") :
+      code == 413 ? PSTR("File too large") : PSTR("Invalid animation"));
+  else server.send(201, "text/plain", installed.id);
+}
+
+static void removeInstalled() {
+  if (!requireAuth()) return;
+  if (g_notifyMode.active()) { server.send_P(409, "text/plain", PSTR("Busy")); return; }
+  if (!LittleFS.remove(Path)) { server.send_P(404, "text/plain", PSTR("No animation")); return; }
+  setInstalled(Header{});
+  server.send_P(200, "text/plain", PSTR("Removed"));
+}
+
+static void begin() {
+  LittleFS.remove(Stage);
+  Header h;
+  if (LittleFS.exists(Path) && load(Path, h)) installed = h;
+}
+}
+#endif
+
+#if WITH_NOTIFY
 static void handleNotify() {
   if (!requireAuth()) return;
   if (!server.hasArg("plain")) { server.send(400, "text/plain", "no body"); return; }
@@ -1149,6 +1296,8 @@ static const smalltv::Route<HTTPMethod> kRoutes[] PROGMEM = {
   {"/api/ha/clear", HTTP_POST, handleHaClear, nullptr},  // purge HA screens (device + broker retained)
 #endif
 #if WITH_NOTIFY
+  {"/api/notify/install", HTTP_POST, notifyPack::finish, notifyPack::upload},
+  {"/api/notify/remove", HTTP_POST, notifyPack::removeInstalled, nullptr},
   {"/api/notify", HTTP_POST, handleNotify, nullptr},     // full-screen attention overlay
 #endif
   {"/update", HTTP_POST, handleUpdateDone, handleUpdateUpload},
@@ -1188,6 +1337,9 @@ class RouteTableHandler : public esp8266webserver::RequestHandler<WiFiServer> {
 // ---------------------------------------------------------------------------
 void webPortalBegin(Settings& settings) {
   S = &settings;
+#if WITH_NOTIFY
+  notifyPack::begin();
+#endif
 #if defined(SMALLTV_FAMILY_ESP8266)
   // The Digest nonce key: fresh at every boot (and at every millis() wrap, in
   // webPortalLoop), kept in RAM only.
@@ -1249,6 +1401,9 @@ void webPortalLoop() {
 #endif
   g_updateLatch.abort();
   server.handleClient();
+#if WITH_NOTIFY
+  notifyPack::resetUpload();
+#endif
 
 #if FW_GITHUB_UPDATE
   // Run the GitHub self-update outside the request handler so the browser gets its

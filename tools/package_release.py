@@ -211,6 +211,7 @@ def main():
         site.mkdir()
         count = build_themes(site, stage)
         html = Path('lab/index.template.html').read_text().replace('@@VERSION@@', version)
+        html = html.replace('@@UPSTREAM@@', version.removesuffix('-yagee'))
         html = html.replace('@@SIZE@@', f'{len(firmware):,}').replace(
             '@@SHA@@', hashlib.sha256(firmware).hexdigest())
         for name in ('lab.css', 'lab.js'):
@@ -227,6 +228,7 @@ def main():
         archive(stage / 'themes.zip', (site / 'themes').glob('*.stheme'), site / 'themes', extra=[license_doc])
         downloads = site/'downloads'
         downloads.mkdir()
+        archive(downloads/'animations.zip', (site/'animations').glob('*.sanim'), site/'animations')
         shutil.copyfile(stage/'themes.zip', downloads/'themes.zip')
         license_file = SKILL.with_name('FONT-LICENSE.txt')
         shutil.copyfile(license_file, site/license_file.name)

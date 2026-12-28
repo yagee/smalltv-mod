@@ -47,6 +47,7 @@ export default defineConfig({
           label: 'Features',
           items: [
             { label: 'Stock and crypto ticker', link: '/features/ticker/' },
+            { label: 'AxeOS miner', link: '/features/miner/' },
             { label: 'Claude usage meter', link: '/features/usage/' },
             { label: 'Plane radar', link: '/features/radar/' },
             { label: 'Plane radar relay', link: '/features/radar-relay/' },
@@ -54,6 +55,7 @@ export default defineConfig({
             { label: 'Calendar', link: '/features/calendar/' },
             { label: 'WireGuard VPN', link: '/features/wireguard/' },
             { label: 'Notifications', link: '/features/notify/' },
+            { label: 'Install a notification animation', link: '/features/notification-packs/' },
             { label: 'Theme clocks', link: '/features/themes/' },
             { label: 'Rotate clock themes', link: '/features/theme-rotation/' },
             { label: 'Sunrise and sunset brightness', link: '/features/sun/' },

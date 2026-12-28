@@ -261,7 +261,11 @@ static inline int projectionCell(int x, int y) {
 static uint16_t pxDonut(int x, int y, const NotifyPixelCtx& c) {
   const int i = projectionCell(x, y);
   if (i < 0) return c.bg;
-  const uint8_t pair = pgm_read_byte(&donutCells[c.frame][i / 2]);
+  // Four cells per tile. The high two index bits share one byte across four tiles.
+  const unsigned pos = (c.frame * AsciiRows * AsciiCols + i) / 4;
+  const unsigned hi = pgm_read_byte(&donutHigh[pos / 4]) >> (2 * (pos % 4));
+  const unsigned tile = pgm_read_byte(&donutIndex[pos]) | ((hi & 3) << 8);
+  const uint8_t pair = pgm_read_byte(&donutTiles[2 * tile + (i / 2) % 2]);
   const int glyph = (pair >> (4 * (i % 2))) & 15;
   return effectGlyph(x % 6, y % 8, glyph, 6 + glyph, c);
 }
@@ -269,7 +273,11 @@ static uint16_t pxDonut(int x, int y, const NotifyPixelCtx& c) {
 static uint16_t pxCube(int x, int y, const NotifyPixelCtx& c) {
   const int i = projectionCell(x, y);
   if (i < 0) return c.bg;
-  const uint8_t group = pgm_read_byte(&cubeCells[c.frame][i / 4]);
+  // Each cube tile stores two adjacent rows of four cells.
+  const unsigned row = i / AsciiCols;
+  const unsigned pos = (c.frame * AsciiRows + row) / 2 * (AsciiCols / 4) + (i % AsciiCols) / 4;
+  const unsigned tile = pgm_read_byte(&cubeIndex[pos]);
+  const uint8_t group = pgm_read_byte(&cubeTiles[2 * tile + row % 2]);
   const int level = (group >> (2 * (i % 4))) & 3;
   const int light = level == 2 ? 9 : 4 + 4 * level;
   return effectGlyph(x % 6, y % 8, level == 3 ? 10 : level == 2 ? 8 : level, light, c);

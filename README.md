@@ -1,6 +1,6 @@
 # SmallTV Mod · Yagee Edition
 
-Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition adds nine notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.26.1](https://github.com/giovi321/smalltv-mod/tree/v3.26.1).
+Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F), 4 MB flash and a 240 × 240 ST7789 display. Yagee Edition includes nine extra notification animations, including Codex, OpenAI and ASCII effects. This edition builds on [giovi321/smalltv-mod v3.27.0](https://github.com/giovi321/smalltv-mod/tree/v3.27.0).
 
 [Clock gallery](https://yagee.github.io/smalltv-mod/) · [Releases](https://github.com/yagee/smalltv-mod/releases) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
@@ -16,7 +16,7 @@ Standard and Eco downloads embed Pixel Classic for time and date text (firmware 
 
 [Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Fourteen clocks also have [Eco variants](docs/eco/) with slower animation.
 
-[Download the offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip) for the complete gallery, all standard and Eco packages, and the ESP8266 firmware. Extract the archive and open `index.html`. Browse **Gallery** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Yagee Edition** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
+[Download the offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip) for the complete gallery, all standard and Eco packages, the nine animation files and the ESP8266 firmware. Extract the archive and open `index.html`. Browse **Gallery** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Yagee Edition** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 
 - **Firmware** — `firmware.bin` targets the standard ESP8266 SmallTV. Check the board before installing. Other SmallTV variants need different images.
 - **Clock faces** — choose an individual [.stheme package](docs/themes/) or extract `themes.zip`. In the device UI, select **Display → Theme clocks → Install .stheme → Use theme**. Choose your timezone under **Clock & night mode**. Install only the themes you want within the available filesystem space.
@@ -27,7 +27,16 @@ Standard and Eco downloads embed Pixel Classic for time and date text (firmware 
 {"type":"done","anim":"matrix","color":"#00ff41","title":"CODEX","label":"Task finished","ttl":8}
 ```
 
-The nine additional Yagee Edition names are `codex`, `openai`, `openai_ascii`, `aperture`, `donut`, `ascii_cube`, `blackhole`, `matrix` and `reactor`. Omit `anim` to keep the original preset.
+## Install a notification animation
+
+In [Animation studio](https://yagee.github.io/smalltv-mod/#animations), select an effect to preview it and download its `.sanim` file. You can also [download all nine animations](https://yagee.github.io/smalltv-mod/downloads/animations.zip) and extract the ZIP. Each file uses the notification color you choose when sending a request.
+
+- **Standard smalltv-mod 3.27.0 or later** — open **System → Notification animation**, select a file and click **Install**. The device keeps one installed animation across reboots. Wait for any notification to finish and remove the previous file before installing another.
+- **Yagee Edition** — all nine effects are built in. Use their names directly. From 3.27.0-yagee, the install slot accepts one more animation with a unique name. The installer rejects built-in names and aliases.
+
+If you installed one of these files on standard smalltv-mod, remove it before switching to Yagee Edition to free the slot.
+
+Copy the matching JSON or cURL command from the gallery. The nine names are `codex`, `openai`, `openai_ascii`, `aperture`, `donut`, `ascii_cube`, `blackhole`, `matrix` and `reactor`. Omit `anim` to keep the original preset.
 
 ## Rotate clock themes
 
@@ -66,7 +75,7 @@ python3 -m venv .venv-release
 
 The last command is sufficient on subsequent builds. It runs `pio run -e smalltv`, checks image headroom, runs notification, update and build-option tests, builds and validates the themes, renders previews, refreshes the notification gallery and verifies the checksums. It leaves the board and GitHub untouched.
 
-Edit [lab/](lab/) for the UI and [themes/](themes/) for clocks. Regenerate `src/features/notify/NotifyAscii.h` with `python3 tools/generate_notify_ascii.py` after changing the offline ASCII projections. Run `python3 tools/gzip_webui.py` after editing the device web interface.
+Edit [lab/](lab/) for the UI and [themes/](themes/) for clocks. Regenerate `src/features/notify/NotifyAscii.h` with `python3 tools/generate_notify_ascii.py` after changing the offline ASCII projections. Run `python3 tools/gzip_webui.py` after editing the device web interface. Install `tools/requirements.txt` for Zopfli compression before regenerating the header.
 
 ## Profile clock themes
 
@@ -90,7 +99,7 @@ python tools/package_release.py --lab-only
 python tests/theme/test_profile.py
 ```
 
-The lab loads one generated PNG sprite sheet per visible or nearby clock. Keep `docs/sprites/` together with the generated catalog and lab scripts. Notification data loads on the first visit to Animations or API.
+The lab loads one generated PNG sprite sheet per visible or nearby clock. Keep `docs/sprites/` together with the generated catalog and lab scripts. Notification data loads on the first visit to Animations or API. The packer generates the SAN files from the same C++ frames and checks every pixel and frame duration with the firmware decoder.
 
 The analyzer writes `dist/clock-profile.csv` and `dist/clock-profile.json`. It replays 60 seconds across midnight in the desktop firmware engine at 120 ticks/s. It excludes the first paint and counts display pixels, changed RGB565 values, row writes, logical package reads and peak update size. Review flags highlight sustained writes over 80,000 pixels/s, reads over 300 KiB/s, updates covering at least half the panel outside midnight, sparse changes and possible layer overlap. These are review heuristics. The most useful comparison is between versions of the same theme.
 
@@ -98,11 +107,11 @@ The packer cuts opaque animation windows out of the backdrop and separates movin
 
 ## Publish lab updates
 
-For themes and gallery changes, run `python tools/package_release.py --lab-only` in the release environment. Check the preview and all three ZIPs in `docs/downloads/`. Add a dated entry to `CHANGELOG.md` and commit the sources and refreshed `docs/` files together. Pushing `main` publishes the gallery and downloads through GitHub Pages. Reserve Git tags and GitHub Releases for firmware updates.
+For themes and gallery changes, run `python tools/package_release.py --lab-only` in the release environment. Check the preview and all four ZIPs in `docs/downloads/`. Add a dated entry to `CHANGELOG.md` and commit the sources and refreshed `docs/` files together. Pushing `main` publishes the gallery and downloads through GitHub Pages. Reserve Git tags and GitHub Releases for firmware updates.
 
 ## Publish firmware manually
 
-1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/sprites/`, `docs/themes/`, `docs/eco/`, `docs/ru/`, `docs/studio/`, `docs/FONT-LICENSE.txt`, `docs/THEME-LICENSE.md` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
+1. Review the local build and test it on the target hardware. Commit the sources and refreshed `docs/index.html`, `docs/.nojekyll`, `docs/lab.css`, `docs/lab.js`, `docs/catalog.js`, `docs/notifications.js`, `docs/animations/`, `docs/sprites/`, `docs/themes/`, `docs/eco/`, `docs/ru/`, `docs/studio/`, `docs/FONT-LICENSE.txt`, `docs/THEME-LICENSE.md` and `docs/downloads/` together. The original Astro documentation remains in `docs/src/`.
 2. Configure **Settings → Pages → Deploy from a branch → main → /docs**. The two inherited workflows are manual only. The local release process needs no custom GitHub Actions workflow.
 3. Create a public stable release in **yagee/smalltv-mod** with the tag printed by the script. Mark it as latest. Attach all four files from `dist/` under their exact names.
 
