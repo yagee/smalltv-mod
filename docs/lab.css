@@ -76,9 +76,10 @@ details,.panel,.workbench,#request,#gallery,#reference{margin:26px 0}
 .lab-downloads{margin-top:16px}
 [data-offline] .lab-downloads{display:none}
 .clock-guides{margin:18px 0}
-.clock-guides details{margin:0;padding:12px 16px}
+.clock-guides details{margin:0;padding:12px 16px;border-radius:0}
+.clock-guides details+details{border-top:0}
 .clock-guides details:first-child{border-radius:14px 14px 0 0}
-.clock-guides details:last-child{border-radius:0 0 14px 14px;border-top:0}
+.clock-guides details:last-child{border-radius:0 0 14px 14px}
 summary{cursor:pointer}
 dialog{padding:22px;width:min(530px,95vw);max-height:95dvh;color:inherit}
 dialog::backdrop{background:#000d}
@@ -160,6 +161,23 @@ footer{padding:24px 0;border-top:1px solid var(--line);color:var(--muted);flex-w
 dialog:has(#inspect:checked){width:min(870px,96vw)}
 .inspection{display:flex;align-items:center;gap:24px}
 .display{flex:1;min-width:0;text-align:center}
+#viewer:has(#scenePicker:not([hidden])) #large{width:min(100%,41dvh);margin:12px auto}
+#scenePicker{margin:0 auto 6px;font-size:14px}
+#dayCycle{margin:6px auto 0}
+#sceneNote{display:block;font:13px/1.45 system-ui,sans-serif;margin:8px 0;color:var(--muted)}
+#liveIntro{font-size:14px;margin:0 0 20px}
+#previewTime{margin-right:auto;font:15px var(--mono);color:var(--green)}
+#scenePicker button{font-size:13px;padding:7px 4px}
+#resetTime{background:none;border:none;color:var(--green)}
+#resetTime:disabled{color:var(--muted)}
+#timeOfDay{display:block;cursor:pointer;height:30px;margin:0 0 6px;padding:0}
+#phases{display:flex;gap:5px}
+#phases button{flex:1}
+@media(max-width:490px){
+ #phases{display:grid;grid-template-columns:repeat(4,1fr)}
+ #phases [data-scene=live]{grid-column:span 4}
+}
+#phases [aria-pressed=true]{color:var(--green);border-color:#00ae35;background:#102618}
 #metrics{width:300px;padding:8px 0}
 #metrics h4{margin:0 0 4px}
 #metrics small{font-size:12px}
@@ -187,7 +205,7 @@ dialog:has(#inspect:checked){width:min(870px,96vw)}
 }
 
 /* Clock gallery */
-.intro a:not(.btn),#studio{color:var(--green)}
+.intro a:not(.btn){color:var(--green)}
 .hero{padding:32px 0 24px}
 #themes{padding-top:28px}
 .toolbar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 10px}
@@ -197,7 +215,10 @@ dialog:has(#inspect:checked){width:min(870px,96vw)}
 .lab-downloads{margin:0}
 #compat,#modalCompat{font-size:13px}
 #modalCompat{margin:14px 0}
-#studio{font-size:13px}
+#studioDownload{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:14px}
+#studioNote a{color:var(--green)}
+#studioNote small{font-size:12px;margin-top:3px}
+#studio{font-size:13px;padding:8px 12px}
 #filters{margin:16px 0 22px}
 .clock-guides{scroll-margin-top:115px}
 @media(max-width:850px){

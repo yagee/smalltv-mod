@@ -16,6 +16,7 @@ import zipfile
 from PIL import Image
 
 import gallery_dates
+import day_cycle
 import notify_gallery
 from theme_optimize import optimize
 from theme_pack import build
@@ -72,6 +73,25 @@ def pack_clock(source, manifest, package, scratch):
     return source, manifest, before, before
 
 
+def studio_copy(site, manifest, raw):
+    """Offer the unmodified artwork with the built-in font before embedding Pixel Classic."""
+    # Studio bb4950e imports both specs, but not the gallery's clock-driven
+    # bindings, layer visibility, hand shapes or numeric month token.
+    for layer in manifest['layers']:
+        if layer.get('show') or layer.get('shape') == 'hand' or 'font' in layer:
+            return None
+        if any(b['source'].startswith('time.') or key == 'frame'
+               for key, b in layer.get('bind', {}).items()):
+            return None
+        value = layer.get('value', '')
+        if not isinstance(value, str) or '{MO}' in value:
+            return None
+    path = site/'studio'/(manifest['theme']['id']+'.stheme')
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(raw)
+    return path.relative_to(site).as_posix()
+
+
 def make_eco(source, m, stats, site, scratch):
     # Keep every original frame and synchronized layers. Only the rate changes.
     motion = [l for l in m['layers'] if l['type']=='animation']
@@ -93,8 +113,10 @@ def make_eco(source, m, stats, site, scratch):
     (dest/'theme.json').write_text(json.dumps(slow,indent=2)+'\n')
     path = site/'eco'/(slow['theme']['id']+'.stheme')
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(gallery_dates.embed(build(dest)))
-    return dict(fps=rate, profile=profile(path), url=path.relative_to(site).as_posix())
+    raw = build(dest)
+    path.write_bytes(gallery_dates.embed(raw))
+    return dict(fps=rate, profile=profile(path), url=path.relative_to(site).as_posix(),
+                studio=studio_copy(site, slow, raw), ruSize=gallery_dates.russian(site, path, raw))
 
 
 def clock_sheet(source, layers, output):
@@ -133,6 +155,32 @@ def clock_sheet(source, layers, output):
     return sprites
 
 
+def build_cycle(root, live, site, results):
+    """Freeze four scenes while sharing the main clock's sprite sheet in the gallery."""
+    variants = {}
+    for key, minute in day_cycle.PHASES.items():
+        m = day_cycle.at_minute(live, minute, key)
+        name = m['theme']['id']
+        path = site/'themes'/(name+'.stheme')
+        if path.exists():
+            raise ValueError(f'Duplicate theme ID {name}')
+        (root/'theme.json').write_text(json.dumps(m))
+        raw = build(root)
+        path.write_bytes(gallery_dates.embed(raw))
+        theme_native.validate_package(path)
+        stats = results[name] = profile(path)
+        item = dict(id=name, version=m['theme']['version'], profile=stats, studio=studio_copy(site, m, raw),
+                    ruSize=gallery_dates.russian(site,path,raw), layers=m['layers'])
+        # The installed package has a single PNG. The preview reuses its tile
+        # in the Live sprite sheet, even when opened directly from disk.
+        for layer in item['layers']:
+            if layer['type']=='image' and layer['source'].startswith('animations/'):
+                folder, frame = layer['source'].rsplit('/', 1)
+                layer.update(source=folder, still=int(Path(frame).stem))
+        variants[key] = item
+    return variants
+
+
 def build_themes(site, scratch):
     catalog = []
     results = {}
@@ -148,19 +196,27 @@ def build_themes(site, scratch):
         package = packages / (slug + '.stheme')
         if package.exists():
             raise ValueError(f'Duplicate theme ID {slug}')
-        studio = m['spec'] == 1
         source = manifest.parent
-        if studio:
-            (site/'studio').mkdir(exist_ok=True)
-            (site/'studio'/package.name).write_bytes(build(source))
+        if slug in day_cycle.DESIGNS:
+            # Keep the published theme IDs and filenames for installs and rotation.
+            source = scratch/('live-'+slug)
+            m = day_cycle.make_live(manifest.parent, source)
+            (source/'theme.json').write_text(json.dumps(m))
+            theme = m['theme']
+        # Preserve the existing Spec 1 editor files. Only the device copies
+        # need a Spec 2 manifest for the embedded fonts.
+        studio_source = source
+        studio_manifest = m
+        if m['spec'] == 1:
+            m = dict(m, spec=2)
             source = shutil.copytree(source, scratch/('localized-'+slug))
-            m['spec'] = 2
             (source/'theme.json').write_text(json.dumps(m))
         folder, m, stats, before = pack_clock(source, m, package, scratch/slug)
+        raw = build(folder)
+        studio = studio_copy(site, studio_manifest, raw if folder == studio_source else build(studio_source))
         results[slug] = stats
         eco = make_eco(folder, m, stats, site, scratch/slug)
         if eco:
-            eco['ruSize'] = gallery_dates.russian(site, site/eco['url'], build(scratch/slug/'eco'))
             results[slug+'-eco'] = eco['profile']
         theme_native.validate_package(package)
         animations = [l for l in m['layers'] if l['type'] == 'animation']
@@ -180,9 +236,11 @@ def build_themes(site, scratch):
         render_preview(package, scratch/slug/'frames.rgb', preview_time, fps, seconds)
         sprites = clock_sheet(folder, m['layers'], site/'sprites'/(slug+'.png'))
         catalog.append(dict(id=slug, name=theme['name'], version=theme['version'],
-                            profile=stats, eco=eco, studio=studio, ruSize=gallery_dates.russian(site, package, build(folder)), before={k:before[k] for k in ('pixels','kib','size')},
+                            profile=stats, eco=eco, studio=studio, ruSize=gallery_dates.russian(site, package, raw), before={k:before[k] for k in ('pixels','kib','size')},
                             spec=m['spec'], size=package.stat().st_size, animated=bool(animations) or hands,
                             background=m['display']['background'], layers=m['layers'], sprites=sprites))
+        if slug in day_cycle.DESIGNS:
+            catalog[-1]['cycle'] = build_cycle(source, m, site, results)
     if not catalog:
         raise ValueError('No themes found')
     (site / 'catalog.js').write_text('// Generated by tools/package_release.py\nconst catalog = ' +

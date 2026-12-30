@@ -10,17 +10,21 @@ Firmware and pixel-art clocks for the GeekMagic SmallTV with an ESP8266 (ESP-12F
 
 ## Use the collection
 
-The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 and later support the same Russian packages through STF2 fonts. Studio V1 downloads retain the built-in font and English dates.
+The gallery works with upstream smalltv-mod. Standard Spec 2 downloads follow the device clock language for English, Portuguese, Spanish, French, German and Italian. For Russian dates, select Russian in the gallery before downloading and use smalltv-mod 3.21.0 or later with Russian selected on the device. Yagee Edition 3.21.0 and later support the same Russian packages through STF2 fonts.
 
 Standard and Eco downloads embed Pixel Classic for time and date text (firmware 3.6.0+). Nixie Tube, Flip Clock, Dot Matrix and Seven Segment keep their illustrated digits and require 3.9.0+. The [original theme artwork, layouts and Pixel Classic glyphs](themes/LICENSE.md) by [yagee](https://github.com/yagee) are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-[Browse 60 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 60 standard packages. Fourteen clocks also have [Eco variants](docs/eco/) with slower animation.
+[Browse 61 clocks](https://yagee.github.io/smalltv-mod/#themes), including two analog faces, Rive Gauche and Rive Emerald. [Download all themes](https://yagee.github.io/smalltv-mod/downloads/themes.zip) for the 61 designs and 36 fixed scenes. Thirteen clocks also have [Eco variants](docs/eco/) with slower animation.
+
+The [Live filter](https://yagee.github.io/smalltv-mod/?filter=live#themes) shows nine clocks that change with local time. Dawn starts at 05:00, Day at 08:00, Dusk at 17:00 and Night at 21:00. The sun and moon move across each scene between these transitions. These fixed hours use the device time zone and need no location or weather service. Live clocks require smalltv-mod 3.9.0 or later.
+
+These nine clocks use **Live** by default. Preview the whole day with the slider. Choose **Dawn**, **Day**, **Dusk** or **Night** to lock the lighting and celestial positions while time and scene animations continue. Each choice downloads a separate package, so you only need to install the version you want.
 
 [Download the offline lab](https://yagee.github.io/smalltv-mod/downloads/smalltv-lab.zip) for the complete gallery, all standard and Eco packages, the nine animation files and the ESP8266 firmware. Extract the archive and open `index.html`. Browse **Gallery** with local time or a demo clock. Use **Animations** and **API** to preview notifications and copy JSON or cURL. **Yagee Edition** includes the binary and its SHA-256 checksum. You can also open [docs/index.html](docs/index.html) from a local checkout.
 
 - **Firmware** — `firmware.bin` targets the standard ESP8266 SmallTV. Check the board before installing. Other SmallTV variants need different images.
 - **Clock faces** — choose an individual [.stheme package](docs/themes/) or extract `themes.zip`. In the device UI, select **Display → Theme clocks → Install .stheme → Use theme**. Choose your timezone under **Clock & night mode**. Install only the themes you want within the available filesystem space.
-- **Editing** — [theme sources](themes/) contain the manifests and original PNGs. Spec 1 opens in [SmallTV Studio V1](https://giovi321.github.io/smalltv-studio/). The minute indicators use Spec 2 and follow the device clock.
+- **Editing** — [theme sources](themes/) contain the manifests and original PNGs. The gallery builds Live clocks from the source art with [day_cycle.py](tools/day_cycle.py). Select a version in the gallery and choose **Download for Studio** to get an editable copy with English dates and the built-in font. Import it into [SmallTV Studio](https://giovi321.github.io/smalltv-studio/). The button appears only for compatible versions. For Live designs, try a fixed scene.
 - **Notifications** — choose a color and edit the two text lines in the lab. Send a JSON body to `POST /api/notify` on your device.
 
 ```json

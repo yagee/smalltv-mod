@@ -1,5 +1,11 @@
 # Changelog
 
+## Gallery · 2026-12-30
+
+- Added Living City and a Live filter for nine designs. The sun and moon follow local time, including their reflections in Amber Bay and Duck Pond. Preview the full cycle with the slider or install a fixed Dawn, Day, Dusk or Night scene.
+- Made Live the default, keeping the existing filenames and theme IDs for Amber Bay, Snow Shell, Santa Flight, Rainy Loft, Panel House, Midnight Express, Moomin House and Duck Pond. Rainy Loft now uses the previous Eco rain speed by default and the cat sleeps from 08:00 to 17:00.
+- Removed the Studio filter and added an editing guide below the gallery. **Download for Studio** now offers 82 editable packages across 42 standard clocks, 27 fixed scenes and 13 Eco versions.
+
 ## [v3.28.0-yagee](https://github.com/yagee/smalltv-mod/releases/tag/v3.28.0-yagee) — 2026-12-29
 
 - Added optional warm colours to the night schedule from [smalltv-mod v3.28.0](https://github.com/giovi321/smalltv-mod/tree/v3.28.0). Enable **Warm colours at night (less blue)** under **Display → Clock & night mode**. The tint is off by default ([#168](https://github.com/giovi321/smalltv-mod/pull/168)).

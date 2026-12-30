@@ -115,15 +115,42 @@ function loadClock(theme,priority='auto'){
   theme.screen.title='Preview unavailable. Select to retry.';
  });
 }
-// Map the local clock fields used by the gallery manifests.
+// Follow the local wall clock, including ThemeEngine's mean lunar month.
+function clockSource(name,date){
+ switch(name){
+  case 'time.hour':return date.getHours();
+  case 'time.minute':return date.getMinutes();
+  case 'time.second':return date.getSeconds();
+  case 'time.secondOfDay':return 3600*date.getHours()+60*date.getMinutes()+date.getSeconds();
+  case 'time.moon':{
+   const day=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/1000;
+   const age=day+clockSource('time.secondOfDay',date)-947182440;
+   return floor(((age%2551443+2551443)%2551443)/86400);
+  }
+ }
+}
+function clockStop(stops,source){
+ let stop=stops[0];
+ for(const entry of stops){
+  if(entry.at>source)break;
+  stop=entry;
+ }
+ return stop.frame??stop.value;
+}
 function clockValue(binding,date){
+ const source=clockSource(binding.source,date);
+ if(binding.stops)return clockStop(binding.stops,source);
  const [a,b]=binding.input,[lo,hi]=binding.output;
- const h=date.getHours(),m=date.getMinutes(),s=date.getSeconds();
- const source={'time.hour':h,'time.minute':m,'time.second':s,'time.secondOfDay':3600*h+60*m+s};
  // Multiply first so half-degree positions round as in resolveNumericBinding.
- const v=Math.max(Math.min(a,b),Math.min(Math.max(a,b),source[binding.source]));
+ const v=Math.max(Math.min(a,b),Math.min(Math.max(a,b),source));
  const result=lo+(v-a)*(hi-lo)/(b-a);
  return Math.sign(result)*Math.round(Math.abs(result));
+}
+function clockVisible(rule,date){
+ let v=clockSource(rule.source,date);
+ if(v===undefined)return !!rule.missing;
+ if(rule.every)v%=rule.every;
+ return rule.in.some(([a,b])=>(a===null||a<=v)&&(b===null||v<=b));
 }
 function clockFrame(layer,date,ms){
  const binding=layer.bind?.frame;
@@ -186,13 +213,14 @@ function drawClock(theme,date,ms){
  ctx.fillStyle=rgb565(theme.background);
  ctx.fillRect(0,0,240,240);
  for(const layer of theme.layers){
+  if(layer.show&&!layer.show.every(rule=>clockVisible(rule,date)))continue;
   const value=key=>{
    const binding=layer.bind?.[key];
    if(!binding)return layer[key];
    return clockValue(binding,date);
   };
   let x=value('x');
-  const y=layer.y;
+  const y=value('y');
   if(layer.shape==='hand'){
    drawHand(ctx,layer,x,y,value('angle'));
   }else if(layer.type==='shape'){
@@ -206,7 +234,7 @@ function drawClock(theme,date,ms){
    const width=cell*text.length-(trim ? 2*trim*text.match(/[1:]/g).length : 0);
    if(layer.anchor==='top-center')x-=floor(width/2);
    if(layer.anchor==='top-right')x-=width;
-   ctx.fillStyle=rgb565(layer.color);
+   ctx.fillStyle=rgb565(value('color'));
    for(const ch of text){
     const inset=ch==='1'||ch===':' ? trim : 0;
     for(let i=0;i<5;i++){
@@ -218,7 +246,7 @@ function drawClock(theme,date,ms){
     x+=cell-2*inset;
    }
   }else{
-   const index=layer.type==='animation'?clockFrame(layer,date,ms):0;
+   const index=layer.type==='animation'?clockFrame(layer,date,ms):layer.still??0;
    const tile=theme.sprites[layer.source];
    const sx=index%tile.columns*tile.w,sy=tile.y+floor(index/tile.columns)*tile.h;
    ctx.drawImage(theme.sheet,sx,sy,tile.w,tile.h,x,y,tile.w,tile.h);
@@ -229,16 +257,16 @@ let featured=catalog.find(t=>t.id==='orbital-dawn')||catalog[0], enlarged;
 let demoStart=0;
 function renderClocks(ms){
  const date=$('live').checked?new Date():new Date(new Date(2026,8,23,23,58,56).getTime()+ms-demoStart);
+ if(preview){
+  preview.sheet=preview.art.sheet;
+  preview.ready=preview.art.ready;
+  showPreview($('dayCycle').hidden?date:sceneTime(date),ms);
+ }
  for(const theme of catalog){
   if(!theme.ready)continue;
   const targets=[];
   if(!theme.card.hidden&&theme.inView)targets.push(theme.screen);
   if(featured===theme&&heroVisible)targets.push($('featured'));
-  if(enlarged===theme){
-   preview.ready=theme.ready;
-   preview.sheet=theme.sheet;
-   showPreview(date,ms);
-  }
   if(!targets.length)continue;
   const key=$('locale').value+floor(date.getTime()/1000)+'/'+theme.motion.map(l=>clockFrame(l,date,ms)).join('/');
   if(theme.key!==key){
@@ -276,14 +304,54 @@ function makeMap(stats){
 
 // One independent preview clock keeps the gallery running at the original rate.
 let preview,scan;
-function selectRate(eco){
- const t=enlarged;
+// Scrubbing freezes the clock in this viewer only. Sprite loops keep playing.
+let selectedMinute=null;
+const phaseButtons=[...$('phases').querySelectorAll('button')];
+function sceneTime(date){
+ const minute=selectedMinute??(date.getHours()*60+date.getMinutes());
+ const time=pad(floor(minute/60))+':'+pad(minute%60);
+ if($('previewTime').value!==time){
+  $('timeOfDay').value=minute;
+  $('timeOfDay').setAttribute('aria-valuetext',time);
+  $('previewTime').value=time;
+ }
+ if(selectedMinute===null)return date;
+ const frozen=new Date(date);
+ frozen.setHours(0,minute,0,0);
+ return frozen;
+}
+function setMinute(minute){
+ selectedMinute=minute;
+ $('resetTime').disabled=minute===null;
+ scan=null;
+ preview.key=null;
+ renderClocks(performance.now());
+}
+$('timeOfDay').oninput=e=>setMinute(e.target.valueAsNumber);
+$('resetTime').onclick=()=>setMinute(null);
+function showEdition(edition){
+ const base=enlarged;
+ const t=base.cycle?.[edition]||base;
+ loadClock(base,'high');
+ context($('large')).clearRect(0,0,240,240);
+ $('scenePicker').hidden=!base.cycle;
+ $('dayCycle').hidden=edition!=='live';
+ for(const button of phaseButtons){
+  button.setAttribute('aria-pressed',button.dataset.scene===edition);
+ }
+ $('sceneNote').textContent=edition==='live'?'Lighting follows the device clock. The slider only affects this preview.':
+  'Fixed lighting. The clock and animations keep running.';
+ selectRate(false,t,base);
+ setMinute(null);
+}
+for(const button of phaseButtons)button.onclick=()=>showEdition(button.dataset.scene);
+function selectRate(eco,t=preview.edition,art=preview.art){
  const layers=t.layers.map(l=>({...l}));
  const motion=layers.filter(l=>l.type==='animation');
  if(eco)for(const l of motion)l.fps=t.eco.fps;
  const surface=document.createElement('canvas');
  surface.width=surface.height=240;
- preview={...t,layers,motion,screen:surface,key:null,profile:eco?t.eco.profile:t.profile};
+ preview={...t,edition:t,art,sprites:art.sprites,layers,motion,screen:surface,key:null,profile:eco?t.eco.profile:t.profile};
  const s=preview.profile;
  $('variants').hidden=!t.eco;
  if(t.eco){
@@ -292,10 +360,12 @@ function selectRate(eco){
   $('normalRate').setAttribute('aria-pressed',!eco);
   $('ecoRate').setAttribute('aria-pressed',eco);
  }
- const download=packageFor(eco?t.eco:t);
+ const selected=eco?t.eco:t;
+ const download=packageFor(selected);
  $('save').href=download.url;
- $('studio').hidden=!t.studio;
- $('studio').href='studio/'+t.id+'.stheme';
+ $('studioDownload').hidden=!selected.studio;
+ if(selected.studio)$('studio').href=selected.studio;
+ else $('studio').removeAttribute('href');
  $('modalLanguage').hidden=!t.ruSize;
  $('modalCompat').textContent=t.ruSize?$('compat').textContent:'This clock has no weekday or month names.';
  $('save').textContent=eco?'Download Eco .stheme':'Download .stheme';
@@ -312,7 +382,7 @@ function selectRate(eco){
   key.textContent=name;val.textContent=value;
   $('numbers').append(key,val);
  }
- const savings=t.before.kib?Math.round(100*(1-s.kib/t.before.kib)):0;
+ const savings=t.before?.kib?Math.round(100*(1-s.kib/t.before.kib)):0;
  $('savings').textContent=savings>0?savings+'% less package data than the source theme':'';
  $('warnings').textContent=s.hints.join(' · ');
  changeMode();
@@ -366,15 +436,12 @@ function showPreview(date,ms){
   if(mode()==='map')ctx.drawImage(preview.map,0,0);
  }
 }
-function enlarge(theme){
+function enlarge(theme,edition=theme.edition){
  enlarged=theme;
- loadClock(theme,'high');
- context($('large')).clearRect(0,0,240,240);
  $('modalTitle').textContent=theme.name;
  $('inspect').checked=$('performanceMode').checked;
  $('simulation').value='live';
- selectRate(false);
- renderClocks(performance.now());
+ showEdition(edition);
  $('viewer').showModal();
 }
 $('normalRate').onclick=()=>selectRate(false);
@@ -430,14 +497,9 @@ const visibleClocks=new IntersectionObserver(entries=>{
 visibleClocks.observe($('device'));
 for(const theme of catalog){
  const card=theme.card=document.createElement('article');
- theme.info='Spec '+theme.spec+' · v'+theme.version+' · '+Math.ceil(theme.size/1024)+' KiB';
- theme.url='themes/'+theme.id+'.stheme';
- theme.motion=theme.layers.filter(l=>l.type==='animation');
  card.innerHTML='<button class="screen">'+canvas+icon('expand')+'</button><div class="caption"><div><strong></strong><small></small></div><a download>'+icon('download')+'</a></div>';
  card.querySelector('strong').textContent=theme.name;
- card.querySelector('small').textContent=theme.info;
  const link=card.querySelector('a');
- link.href=theme.url;
  link.setAttribute('aria-label','Download '+theme.name);
  const button=card.querySelector('button');
  button.setAttribute('aria-label','Enlarge '+theme.name);
@@ -446,11 +508,13 @@ for(const theme of catalog){
  const badge=theme.badge=document.createElement('div');
  badge.className='perfBadge';
  badge.hidden=true;
- const status=document.createElement('b');
- status.textContent=theme.profile.hints.length?'Review':'Measured';
- if(theme.profile.hints.length)status.className='review';
- badge.append(status,redrawRate(theme.profile),document.createElement('br'),
-              theme.profile.kib+' KiB/s'+(theme.eco?' · Eco available':''));
+ // Fixed scenes reference the same tiles as the Live clock.
+ for(const t of Object.values(theme.cycle||{})){
+  Object.assign(t,{spec:theme.spec,background:theme.background,url:'themes/'+t.id+'.stheme'});
+ }
+ theme.edition=theme.cycle?'live':null;
+ theme.url='themes/'+theme.id+'.stheme';
+ theme.motion=theme.layers.filter(l=>l.type==='animation');
  card.append(badge);
  $('clocks').append(card);
  card.clock=theme;
@@ -465,18 +529,25 @@ function packageFor(item){
  }
  return {url:item.url,size:item.size??item.profile.size};
 }
+function updateCard(t){
+ const item=packageFor(t);
+ const extra=t.edition==='live'?' · Live':t.eco?' · Eco':'';
+ t.card.querySelector('a').href=item.url;
+ t.card.querySelector('small').textContent='Spec '+t.spec+' · '+Math.ceil(item.size/1024)+' KiB'+extra;
+ const status=document.createElement('b');
+ status.textContent=t.profile.hints.length?'Review':'Measured';
+ if(t.profile.hints.length)status.className='review';
+ t.badge.replaceChildren(status,redrawRate(t.profile),document.createElement('br'),
+  t.profile.kib+' KiB/s'+(t.eco?' · Eco available':''));
+}
 function setLocale(lang){
  $('locale').value=modalLocale.value=lang;
  $('bundle').href=lang==='ru'?'downloads/themes-ru.zip':'downloads/themes.zip';
  $('compat').textContent=lang==='ru'?
   'Russian downloads include Cyrillic fonts. Requires smalltv-mod 3.21.0 or later. Set Clock language to Russian on your device.':
   'Preview language only. Dates follow the clock language on your device. Choose Russian for packages with Cyrillic fonts.';
- for(const t of catalog){
-  const item=packageFor(t);
-  t.card.querySelector('a').href=item.url;
-  t.card.querySelector('small').textContent='Spec '+t.spec+' · '+Math.ceil(item.size/1024)+' KiB'+(t.eco?' · Eco':'');
- }
- if(enlarged)selectRate(!!enlarged.eco&&$('ecoRate').getAttribute('aria-pressed')==='true');
+ for(const t of catalog)updateCard(t);
+ if(preview)selectRate(!!preview.edition.eco&&$('ecoRate').getAttribute('aria-pressed')==='true');
  renderClocks(performance.now());
 }
 modalLocale.onchange=$('locale').onchange=e=>setLocale(e.target.value);
@@ -488,10 +559,11 @@ $('install').onclick=()=>{
 let activeFilter='all';
 function filterClocks(mode){
  activeFilter=mode;
+ $('liveIntro').hidden=mode!=='live';
  const query=$('search').value.trim().toLowerCase();
  for(const button of $('filters').children)button.setAttribute('aria-pressed',button.dataset.filter===mode);
  for(const t of catalog){
-  t.card.hidden=!t.name.toLowerCase().includes(query)||!(mode==='all'||mode==='animated'&&t.animated||mode==='studio'&&t.studio||
+  t.card.hidden=!t.name.toLowerCase().includes(query)||!(mode==='all'||mode==='live'&&t.cycle||mode==='animated'&&t.animated||
     mode==='analog'&&t.layers.some(l=>l.shape==='hand')||mode==='eco'&&t.eco||
     mode==='minute'&&t.layers.some(l=>l.bind?.width||l.bind?.x?.source==='time.second'));
  }
@@ -502,7 +574,8 @@ function filterClocks(mode){
 for(const button of $('filters').children)button.onclick=()=>filterClocks(button.dataset.filter);
 $('search').oninput=()=>filterClocks(activeFilter);
 $('clearSearch').onclick=()=>{$('search').value='';filterClocks('all')};
-filterClocks('all');
+const params=new URLSearchParams(location.search);
+filterClocks(params.get('filter')==='live'?'live':'all');
 cycle(0);
 
 const quote=value=>"'"+value.replaceAll("'","'\\''")+"'";
@@ -662,6 +735,12 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 route();
+const requestedClock=params.get('clock');
+const initialClock=catalog.find(t=>t.id===requestedClock);
+if(initialClock&&!$('home').hidden){
+ const edition=params.get('edition');
+ enlarge(initialClock,Object.hasOwn(initialClock.cycle||{},edition)?edition:initialClock.edition);
+}
 function tick(ms){
  if(!$('home').hidden)renderClocks(ms);
  if(effectsReady&&!$('builder').hidden){
